@@ -118,8 +118,13 @@ export function SignalSheet({ signal, lofItems, brokers, isDone, onClose, onConf
               {lofItems.slice(0, 6).map((l) => (
                 <div key={l.code} className="flex items-center justify-between gap-2 py-2 text-xs">
                   <div className="min-w-0">
-                    <span className="font-bold text-ink">{l.name}</span>
-                    <span className="ml-1.5 text-ink-muted tabular-nums">{l.code}</span>
+                    <div>
+                      <span className="font-bold text-ink">{l.name}</span>
+                      <span className="ml-1.5 text-ink-muted tabular-nums">{l.code}</span>
+                    </div>
+                    {l.limit_note && (
+                      <p className="mt-0.5 truncate text-xs text-ink-muted">{l.limit_note}</p>
+                    )}
                   </div>
                   <div className="shrink-0 text-right tabular-nums">
                     <span

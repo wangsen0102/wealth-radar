@@ -1,4 +1,6 @@
 .env
+.edgeone/
+**/.edgeone/
 __pycache__/
 **/__pycache__/
 *.pyc

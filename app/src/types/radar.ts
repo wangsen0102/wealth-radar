@@ -63,6 +63,8 @@ export interface LofItem {
   net_per_1k: number
   light: 'green' | 'yellow' | 'red'
   reason: string
+  limit_note?: string
+  daily_limit_yuan?: number
 }
 
 export interface CashEtf {
@@ -237,9 +239,19 @@ export interface LedgerEntry {
   note: string
 }
 
+export interface Crawl4AiIntel {
+  enabled: boolean
+  engine: string
+  updated_at: string
+  sources_checked: number
+  treasury_notices: Array<{ title: string; date: string; url: string }>
+  lof_notices: Array<{ code: string; name: string; notice: string; limit_yuan: number | null; url: string }>
+}
+
 export interface DailyData {
   meta: DailyMeta
   hero_verdict: string
+  crawl4ai_intel?: Crawl4AiIntel
   signals: Signal[]
   lof_arbitrage: LofItem[]
   cash_etfs: CashEtf[]

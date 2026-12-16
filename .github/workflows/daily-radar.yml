@@ -22,11 +22,34 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: 缓存 Playwright Chromium 浏览器
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('scripts/crawl4ai_enrich.py') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      - name: 安装 Crawl4AI 动态公告抓取引擎
+        run: |
+          pip install --quiet -U crawl4ai
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install chromium
+          fi
+
       - name: 抓取最新金融行情与新客活动数据（08:00 / 20:00）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
         run: python scripts/daily_fetch.py
+
+      - name: Crawl4AI 双引擎补强官网国债与基金限购公告
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: python scripts/crawl4ai_enrich.py
 
       - name: 可选发送每日邮件晨报
         env:
@@ -56,4 +79,15 @@ jobs:
           else
             git commit -m "chore: 每日08:00/20:00自动刷新资讯数据 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
             git push
+          fi
+
+      - name: 可选自动重新发布到腾讯云 EdgeOne Makers
+        env:
+          EDGEONE_PAGES_API_TOKEN: ${{ secrets.EDGEONE_PAGES_API_TOKEN }}
+        run: |
+          if [ -n "$EDGEONE_PAGES_API_TOKEN" ]; then
+            cd app && npm ci --silent && npm run build
+            npx -y edgeone makers deploy dist -n wealth-radar -e production -t "$EDGEONE_PAGES_API_TOKEN" --skip-ai-gateway-sync
+          else
+            echo "未配置 EDGEONE_PAGES_API_TOKEN（若已在 EdgeOne 控制台绑定 GitHub 仓库则会自动触发重新发布）。"
           fi

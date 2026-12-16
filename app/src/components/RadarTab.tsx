@@ -125,6 +125,11 @@ export function RadarTab({
           <p className="mt-1 text-sm leading-snug font-bold text-ink">
             <TermText text={verdict} />
           </p>
+          {data.crawl4ai_intel?.enabled && (
+            <p className="mt-1 text-xs font-semibold text-ink-muted">
+              双引擎抓取已核验 {data.crawl4ai_intel.sources_checked} 项官方公告（{data.crawl4ai_intel.engine}）
+            </p>
+          )}
         </div>
       </div>
 
