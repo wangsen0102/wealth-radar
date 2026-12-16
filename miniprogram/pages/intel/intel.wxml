@@ -1,0 +1,205 @@
+<view class="page-root {{darkMode ? 'theme-dark' : ''}}">
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view class="brand-wrap">
+        <view class="brand-icon">情</view>
+        <view>
+          <text class="brand-title">全网低风险情报</text>
+          <text class="brand-sub">每日 08:00 与 20:00 自动刷新</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content-pad">
+    <!-- 顶部更新状态栏 -->
+    <view class="plain-card sync-bar">
+      <view>
+        <text class="sync-title">早晚双班次行情与活动雷达</text>
+        <text class="sync-time num">最新更新：{{updatedAt}}</text>
+      </view>
+      <view class="sync-btn" bindtap="onManualSync">刷新</view>
+    </view>
+
+    <!-- 液态玻璃分段切换 -->
+    <view class="glass-seg">
+      <view class="glass-seg-item {{subTab === 'opps' ? 'active' : ''}}" data-tab="opps" bindtap="switchSub">今日可薅</view>
+      <view class="glass-seg-item {{subTab === 'banks' ? 'active' : ''}}" data-tab="banks" bindtap="switchSub">8行打卡 ({{checkedBanks}}/8)</view>
+      <view class="glass-seg-item {{subTab === 'market' ? 'active' : ''}}" data-tab="market" bindtap="switchSub">实时行情</view>
+    </view>
+
+    <!-- 1. 今日可薅机会 -->
+    <view wx:if="{{subTab === 'opps'}}">
+      <view class="plain-card slider-box">
+        <view class="slider-head">
+          <text class="slider-label">测算本金：<text class="num slider-val">¥{{baseCapital}}</text></text>
+          <view class="quick-base-row">
+            <view class="qb-btn {{baseCapital === 10000 ? 'active' : ''}}" data-val="10000" bindtap="setQuickBase">1万基数</view>
+            <view class="qb-btn {{baseCapital === 30000 ? 'active' : ''}}" data-val="30000" bindtap="setQuickBase">3万全额</view>
+          </view>
+        </view>
+        <slider
+          min="2000"
+          max="50000"
+          step="1000"
+          value="{{baseCapital}}"
+          activeColor="#58cc02"
+          block-size="22"
+          bindchanging="onBaseSlider"
+          bindchange="onBaseSlider"
+        />
+      </view>
+
+      <view wx:for="{{oppList}}" wx:key="id" class="plain-card opp-card">
+        <view class="opp-top">
+          <view class="opp-left">
+            <view class="opp-tags">
+              <text class="pill pill-emerald">{{item.category}}</text>
+              <text class="pill pill-amber">{{item.risk_level}}</text>
+            </view>
+            <text class="opp-inst">{{item.institution}}</text>
+            <text class="opp-title">{{item.title}}</text>
+          </view>
+          <view class="opp-right">
+            <text class="opp-pay-label">预计到手</text>
+            <text class="opp-pay-val num">¥{{item.scaledProfit}}</text>
+            <text class="opp-pay-sub num">年化 {{item.annual_rate_pct}}% · {{item.lock_days}}天</text>
+          </view>
+        </view>
+
+        <text wx:if="{{item.capNote}}" class="cap-note">注：{{item.capNote}}</text>
+        <text class="opp-summary">{{item.summary}}</text>
+
+        <view class="expand-btn" data-id="{{item.id}}" bindtap="toggleOpp">
+          <text>{{expandedOpp === item.id ? '收起三步操作方法' : '展开三步操作方法与避坑提醒'}}</text>
+          <text>{{expandedOpp === item.id ? '▲' : '▼'}}</text>
+        </view>
+
+        <view wx:if="{{expandedOpp === item.id}}" class="opp-detail">
+          <view wx:for="{{item.steps}}" wx:for-item="st" wx:for-index="sIdx" wx:key="sIdx" class="detail-step">
+            <text class="detail-num">{{sIdx + 1}}</text>
+            <text class="detail-text">{{st}}</text>
+          </view>
+          <view class="detail-pitfall">
+            <text class="detail-pitfall-b">避坑：</text>{{item.pitfall}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 全网公众号、X 与 YouTube 中文精华 -->
+      <text class="group-heading">全网公众号、X 与 YouTube 中文精华</text>
+      <view wx:for="{{digestList}}" wx:key="index" class="plain-card">
+        <text class="pill pill-sky">{{item.platform}}</text>
+        <text class="digest-title">{{item.title}}</text>
+        <text class="digest-text">{{item.takeaway}}</text>
+        <view class="digest-action">落地动作：{{item.action_hint}}</view>
+      </view>
+    </view>
+
+    <!-- 2. 8 张银行卡月度打卡 -->
+    <view wx:if="{{subTab === 'banks'}}">
+      <view class="bank-banner">
+        <text class="bank-banner-strong">双卡隔月归零铁律：</text>
+        手头 8 家卡不要分散存钱。每月 1 号集中把 3 万元放进 1 家「上月余额接近 0」的银行买 R1/R2 现金理财并点报名，次月整笔搬去下一家。
+      </view>
+
+      <view wx:for="{{bankList}}" wx:key="id" class="plain-card bank-card {{item.status === 'done' ? 'bank-done' : item.status === 'enrolled' ? 'bank-enrolled' : ''}}">
+        <view class="bank-head">
+          <view>
+            <view class="bank-title-row">
+              <text class="bank-name">{{item.name}}</text>
+              <text class="pill pill-subtle">{{item.tag}}</text>
+            </view>
+            <text class="bank-est num">每1万月参考 ¥{{item.est_per_10k_min}}至{{item.est_per_10k_max}} ({{item.app_name}})</text>
+          </view>
+          <picker
+            mode="selector"
+            range="{{statusLabels}}"
+            value="{{item.statusIdx}}"
+            data-id="{{item.id}}"
+            bindchange="onBankStatusChange"
+          >
+            <view class="status-picker">{{statusLabels[item.statusIdx]}} ▾</view>
+          </picker>
+        </view>
+
+        <view class="kw-row">
+          <text class="kw-hint">点词复制：</text>
+          <view
+            wx:for="{{item.search_keywords}}"
+            wx:for-item="kw"
+            wx:key="*this"
+            class="kw-chip"
+            data-kw="{{kw}}"
+            data-app="{{item.app_name}}"
+            bindtap="copyKeyword"
+          >{{kw}}</view>
+          <text class="bank-step-link" data-id="{{item.id}}" bindtap="toggleBank">
+            {{expandedBank === item.id ? '收起' : '看步骤'}}
+          </text>
+        </view>
+
+        <view wx:if="{{expandedBank === item.id}}" class="opp-detail">
+          <text class="bank-scope">计入资产：{{item.asset_scope}}</text>
+          <view wx:for="{{item.steps}}" wx:for-item="bs" wx:for-index="bIdx" wx:key="bIdx" class="detail-step">
+            <text class="detail-num">{{bIdx + 1}}</text>
+            <text class="detail-text">{{bs}}</text>
+          </view>
+          <view class="detail-pitfall">
+            <text class="detail-pitfall-b">防坑：</text>{{item.pitfall}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 实时底仓行情 -->
+    <view wx:if="{{subTab === 'market'}}">
+      <view class="plain-card">
+        <view class="market-head">
+          <text class="market-title">深市国债逆回购 (1,000 元起)</text>
+          <text class="market-src">{{repoSource}}</text>
+        </view>
+        <view class="signal-box">
+          <text class="signal-strong">{{repoSignalTitle}}：</text>{{repoSignalDesc}}
+        </view>
+        <view wx:for="{{repoItems}}" wx:key="code" class="market-row">
+          <view>
+            <text class="row-main">{{item.name}}</text>
+            <text class="row-sub">{{item.code}} {{item.market}}</text>
+          </view>
+          <view class="row-right num">
+            <text class="row-rate">{{item.rateStr}}</text>
+            <text class="row-sub">{{item.occupy_days}}天 万赚 ¥{{item.netStr}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="plain-card">
+        <text class="market-title">货基、同业存单与短债真实收益对照</text>
+        <text class="market-sub">包含你持仓的宏利京元宝A (003711)</text>
+        <view wx:for="{{fundItems}}" wx:key="code" class="market-row">
+          <view class="row-left">
+            <text class="row-main">{{item.name}}</text>
+            <text class="row-sub">{{item.code}} {{item.channel}}</text>
+          </view>
+          <view class="row-right num">
+            <text class="row-rate">{{item.rateStr}}</text>
+            <text class="row-sub">1万年赚 ¥{{item.yearStr}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="plain-card">
+        <text class="market-title">近期可转债发行追踪</text>
+        <text class="market-sub">开通权限需 20 日均 10 万资产，3 万阶段先作观察参考</text>
+        <view wx:for="{{cbondItems}}" wx:key="code" class="market-row">
+          <view>
+            <text class="row-main">{{item.name}}</text>
+            <text class="row-sub">{{item.code}} ({{item.rating}})</text>
+          </view>
+          <text class="row-sub num">上市 {{item.listing_date}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,248 @@
+/* 拾金闯关 · 微信小程序 Liquid Glass x 多邻国全局视觉系统 (iPhone 15 优化) */
+
+page {
+  --bg-canvas: #f3faf6;
+  --bg-surface: rgba(252, 255, 253, 0.86);
+  --bg-surface-solid: #fcfffd;
+  --bg-subtle: #edf3ef;
+  --ink: #111c17;
+  --ink-secondary: #374740;
+  --ink-muted: #55665e;
+  --ink-inverse: #f7fdf9;
+  --line: rgba(17, 28, 23, 0.09);
+  --line-strong: rgba(17, 28, 23, 0.16);
+
+  --duo-green: #58cc02;
+  --duo-green-deep: #3d8f00;
+  --duo-gold: #f5b700;
+  --duo-gold-deep: #b87d00;
+  --duo-sky: #1cb0f6;
+  --duo-sky-deep: #1182ba;
+  --jade-deep: #0f5c43;
+
+  --emerald-tint: rgba(16, 185, 129, 0.13);
+  --emerald-ink: #046c4e;
+  --amber-tint: rgba(245, 158, 11, 0.16);
+  --amber-ink: #92400e;
+  --sky-tint: rgba(14, 165, 233, 0.14);
+  --sky-ink: #0369a1;
+  --orange-tint: rgba(249, 115, 22, 0.15);
+  --orange-ink: #c2410c;
+  --pink-tint: rgba(236, 72, 153, 0.13);
+  --pink-ink: #be185d;
+  --rose-tint: rgba(244, 63, 94, 0.15);
+  --rose-ink: #be123c;
+
+  background: linear-gradient(180deg, #effaf4 0%, #ecf5ff 48%, #f8f5ec 100%);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.page-root {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(88, 204, 2, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(28, 176, 246, 0.20) 0%, transparent 40%),
+    radial-gradient(circle at 80% 54%, rgba(255, 200, 0, 0.18) 0%, transparent 44%),
+    linear-gradient(180deg, #effaf4 0%, #ecf5ff 48%, #f8f5ec 100%);
+  color: var(--ink);
+  padding-bottom: calc(180rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* 暗夜液态玻璃主题 */
+.page-root.theme-dark {
+  --bg-canvas: #0b1310;
+  --bg-surface: rgba(20, 30, 26, 0.84);
+  --bg-surface-solid: #15201c;
+  --bg-subtle: #1d2b25;
+  --ink: #f3f7f4;
+  --ink-secondary: #c4d1ca;
+  --ink-muted: #93a69d;
+  --ink-inverse: #0b1310;
+  --line: rgba(243, 247, 244, 0.12);
+  --line-strong: rgba(243, 247, 244, 0.22);
+
+  --emerald-tint: rgba(52, 211, 153, 0.16);
+  --emerald-ink: #5eead4;
+  --amber-tint: rgba(251, 191, 36, 0.16);
+  --amber-ink: #fcd34d;
+  --sky-tint: rgba(56, 189, 248, 0.16);
+  --sky-ink: #7dd3fc;
+  --orange-tint: rgba(251, 146, 60, 0.17);
+  --orange-ink: #fdba74;
+  --pink-tint: rgba(244, 114, 182, 0.16);
+  --pink-ink: #f9a8d4;
+  --rose-tint: rgba(251, 113, 133, 0.17);
+  --rose-ink: #fda4af;
+
+  background:
+    radial-gradient(circle at 14% 10%, rgba(88, 204, 2, 0.20) 0%, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(28, 176, 246, 0.18) 0%, transparent 42%),
+    radial-gradient(circle at 78% 58%, rgba(245, 158, 11, 0.14) 0%, transparent 44%),
+    linear-gradient(180deg, #0b1310 0%, #0d1620 50%, #101412 100%);
+  color: var(--ink);
+}
+
+/* 自定义顶部导航（精准对齐 iPhone 15 灵动岛与微信右上角胶囊） */
+.custom-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg-surface);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1rpx solid var(--line);
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+  padding-bottom: 18rpx;
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.brand-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #65e00b 0%, #2fb200 100%);
+  box-shadow: 0 6rpx 0 #357d00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f7fdf9;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.brand-title {
+  font-size: 32rpx;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-size: 20rpx;
+  color: var(--ink-muted);
+  display: block;
+}
+
+.content-pad {
+  padding: 24rpx 30rpx 0;
+}
+
+/* 通用 iOS 26 液态玻璃质感卡片 */
+.glass-panel {
+  background: var(--bg-surface);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1rpx solid rgba(255, 255, 255, 0.55);
+  border-radius: 40rpx;
+  padding: 30rpx;
+  box-shadow: 0 14rpx 38rpx rgba(15, 32, 24, 0.08), inset 0 1rpx 0 rgba(255, 255, 255, 0.72);
+  margin-bottom: 24rpx;
+}
+
+.theme-dark .glass-panel {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.36), inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
+}
+
+.plain-card {
+  background: var(--bg-surface);
+  border: 1rpx solid var(--line);
+  border-radius: 36rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(15, 32, 24, 0.05);
+}
+
+/* 多邻国 3D 立体厚底按钮 */
+.duo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26rpx;
+  font-weight: 800;
+  font-size: 28rpx;
+  padding: 22rpx 32rpx;
+  transition: transform 0.12s ease;
+}
+
+.duo-btn-green {
+  background: linear-gradient(180deg, #65e00b 0%, #58cc02 100%);
+  color: #f7fdf9;
+  box-shadow: 0 8rpx 0 #3d8f00;
+}
+
+.duo-btn-green:active {
+  transform: translateY(4rpx);
+  box-shadow: 0 3rpx 0 #3d8f00;
+}
+
+.duo-btn-dark {
+  background: var(--ink);
+  color: var(--ink-inverse);
+  box-shadow: 0 6rpx 18rpx rgba(15, 23, 42, 0.18);
+}
+
+/* 通用标签 */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.pill-emerald { background: var(--emerald-tint); color: var(--emerald-ink); }
+.pill-amber { background: var(--amber-tint); color: var(--amber-ink); }
+.pill-sky { background: var(--sky-tint); color: var(--sky-ink); }
+.pill-orange { background: var(--orange-tint); color: var(--orange-ink); }
+.pill-pink { background: var(--pink-tint); color: var(--pink-ink); }
+.pill-rose { background: var(--rose-tint); color: var(--rose-ink); }
+.pill-subtle { background: var(--bg-subtle); color: var(--ink-secondary); }
+
+/* 液态玻璃分段控制器 */
+.glass-seg {
+  display: flex;
+  background: var(--bg-subtle);
+  padding: 8rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid var(--line);
+  margin-bottom: 24rpx;
+}
+
+.glass-seg-item {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.glass-seg-item.active {
+  background: var(--bg-surface-solid);
+  color: var(--emerald-ink);
+  box-shadow: 0 4rpx 14rpx rgba(15, 32, 24, 0.10);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

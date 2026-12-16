@@ -1,0 +1,10 @@
+.env
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+app/node_modules/
+app/dist/
+app/.vite-temp/
+*.zip

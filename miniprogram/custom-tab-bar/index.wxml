@@ -1,0 +1,19 @@
+<view class="dock-wrap {{darkMode ? 'dock-dark' : ''}}">
+  <view class="dock-pill">
+    <view
+      class="dock-lens"
+      style="transform: translateX({{selected * 100}}%);"
+    ></view>
+    <view
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      class="dock-item {{selected === index ? 'is-active' : ''}}"
+      data-path="{{item.pagePath}}"
+      data-index="{{index}}"
+      bindtap="switchTab"
+    >
+      <text class="dock-glyph">{{item.glyph}}</text>
+      <text class="dock-label">{{item.text}}</text>
+    </view>
+  </view>
+</view>

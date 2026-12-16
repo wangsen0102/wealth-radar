@@ -1,0 +1,167 @@
+<view class="page-root {{darkMode ? 'theme-dark' : ''}}">
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view class="brand-wrap">
+        <view class="brand-icon">复</view>
+        <view>
+          <text class="brand-title">三层复投雪球</text>
+          <text class="brand-sub">本金守稳健，纯利润滚复利</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content-pad">
+    <view class="glass-seg">
+      <view class="glass-seg-item {{subTab === 'sandbox' ? 'active' : ''}}" data-tab="sandbox" bindtap="switchSub">复投雪球</view>
+      <view class="glass-seg-item {{subTab === 'calc' ? 'active' : ''}}" data-tab="calc" bindtap="switchSub">值不值秒算</view>
+      <view class="glass-seg-item {{subTab === 'video' ? 'active' : ''}}" data-tab="video" bindtap="switchSub">B站实操课</view>
+    </view>
+
+    <!-- 1. 三层复投指南与动态雪球沙盘 -->
+    <view wx:if="{{subTab === 'sandbox'}}">
+      <view class="compound-banner">
+        <text class="cb-head">彻底看懂：大家说的「复投」到底投什么？</text>
+        <text class="cb-body">{{coreAnswer}}</text>
+      </view>
+
+      <view class="plain-card">
+        <view class="sim-top">
+          <view>
+            <text class="sim-title">{{years}} 年后雪球总资产</text>
+            <text class="sim-sub">3 万本金守底仓，纯利润按月滚动复投</text>
+          </view>
+          <view class="sim-right num">
+            <text class="sim-big">¥{{endTotalStr}}</text>
+            <text class="sim-extra">比余额宝多赚 +¥{{extraGainStr}}</text>
+          </view>
+        </view>
+
+        <!-- 清晰直观看得懂的年度滚雪球阶梯柱状对照图 -->
+        <view class="bar-chart">
+          <view wx:for="{{chartBars}}" wx:key="year" class="bar-col">
+            <text class="bar-top-val num">{{item.shortTotal}}</text>
+            <view class="bar-stack">
+              <view class="bar-snow" style="height: {{item.snowPct}}%;"></view>
+              <view class="bar-base" style="height: {{item.basePct}}%;"></view>
+            </view>
+            <text class="bar-year num">{{item.year}}年</text>
+          </view>
+        </view>
+        <view class="chart-legend">
+          <view class="legend-item"><view class="dot-green"></view><text>三层复投雪球</text></view>
+          <view class="legend-item"><view class="dot-gold"></view><text>余额宝躺平 (0.8%)</text></view>
+        </view>
+
+        <!-- 4 根滑块 -->
+        <view class="sliders-wrap">
+          <view class="sl-row">
+            <view class="sl-head"><text>起步本金</text><text class="sl-val num">¥{{principal}}</text></view>
+            <slider min="10000" max="100000" step="5000" value="{{principal}}" activeColor="#58cc02" block-size="20" bindchanging="onPrincipal" bindchange="onPrincipal" />
+          </view>
+          <view class="sl-row">
+            <view class="sl-head"><text>每月薅羊毛与省下立减金</text><text class="sl-val num">¥{{monthlyWool}} / 月</text></view>
+            <slider min="0" max="500" step="25" value="{{monthlyWool}}" activeColor="#f59e0b" block-size="20" bindchanging="onWool" bindchange="onWool" />
+          </view>
+          <view class="sl-row">
+            <view class="sl-head"><text>每月额外工资定存 (选填)</text><text class="sl-val num">¥{{monthlySave}} / 月</text></view>
+            <slider min="0" max="2000" step="200" value="{{monthlySave}}" activeColor="#1cb0f6" block-size="20" bindchanging="onSave" bindchange="onSave" />
+          </view>
+          <view class="sl-row">
+            <view class="sl-head"><text>坚持复投年数</text><text class="sl-val num">{{years}} 年</text></view>
+            <slider min="1" max="15" step="1" value="{{years}}" activeColor="#10b981" block-size="20" bindchanging="onYears" bindchange="onYears" />
+          </view>
+        </view>
+
+        <view class="pool-tip">
+          仅靠白赚的利润与补贴复投，{{years}} 年后独立的「利润池」就能滚大到 <text class="num pool-strong">¥{{profitPoolStr}}</text>。
+        </view>
+      </view>
+
+      <!-- 三层资金漏斗卡片 -->
+      <text class="sec-title">三层资金漏斗：每一层买什么</text>
+      <view wx:for="{{tiers}}" wx:key="index" class="plain-card">
+        <view class="tier-top">
+          <text class="tier-name">{{item.tier}}</text>
+          <text class="pill pill-emerald">{{item.allocLabel}}</text>
+        </view>
+        <text class="tier-role">{{item.role}}</text>
+        <text class="tier-rate">{{item.target_annual_hint}} ({{item.risk}})</text>
+        <view class="tier-items">
+          <view wx:for="{{item.what_to_reinvest}}" wx:for-item="w" wx:key="*this" class="tier-li">
+            <view class="li-dot"></view>
+            <text class="li-text">{{w}}</text>
+          </view>
+        </view>
+        <view class="tier-rule">
+          <text class="rule-b">执行铁律：</text>{{item.rule}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 任意活动「值不值」秒算器 -->
+    <view wx:if="{{subTab === 'calc'}}" class="plain-card">
+      <text class="sim-title">任意活动「值不值」1秒算出年化</text>
+      <text class="sim-sub">以后看到「存 X 锁 Y 天送 Z 元」，填进来立刻知道值不值得搬钱</text>
+
+      <view class="preset-row">
+        <view class="preset-btn p-green" data-preset="jd" bindtap="applyPreset">京东 2000/3天</view>
+        <view class="preset-btn p-sky" data-preset="bank" bindtap="applyPreset">银行 3万/30天</view>
+        <view class="preset-btn p-gold" data-preset="broker" bindtap="applyPreset">券商 3万/28天</view>
+      </view>
+
+      <view class="input-grid">
+        <view class="input-col">
+          <text class="in-label">锁定本金 (元)</text>
+          <input class="in-box num" type="digit" value="{{calcAmt}}" data-field="calcAmt" bindinput="onCalcInput" />
+        </view>
+        <view class="input-col">
+          <text class="in-label">锁定天数 (天)</text>
+          <input class="in-box num" type="number" value="{{calcDays}}" data-field="calcDays" bindinput="onCalcInput" />
+        </view>
+        <view class="input-col">
+          <text class="in-label">红包/立减金 (元)</text>
+          <input class="in-box num" type="digit" value="{{calcReward}}" data-field="calcReward" bindinput="onCalcInput" />
+        </view>
+        <view class="input-col">
+          <text class="in-label">底层自带年化 (%)</text>
+          <input class="in-box num" type="digit" value="{{calcBase}}" data-field="calcBase" bindinput="onCalcInput" />
+        </view>
+      </view>
+
+      <view class="verdict-box {{promoTone === 'amber' ? 'verdict-amber' : ''}}">
+        <view class="verdict-top">
+          <view>
+            <text class="verdict-label">综合折合年化</text>
+            <text class="verdict-rate num">{{promoAnnual}}%</text>
+          </view>
+          <text class="verdict-badge">{{promoVerdict}}</text>
+        </view>
+        <text class="verdict-tip">{{promoTip}}</text>
+        <view class="verdict-rows">
+          <view class="v-row"><text>总计实际到手 (含利息)</text><text class="v-val num">¥{{promoTotal}}</text></view>
+          <view class="v-row"><text>折合每 10,000 元收益</text><text class="v-val num">¥{{promoPer10k}}</text></view>
+          <view class="v-row"><text>相比余额宝 (0.8%) 多赚</text><text class="v-val v-green num">+¥{{promoVsYeb}}</text></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. B站实操课（小程序内一键复制搜索词直达 B站 App） -->
+    <view wx:if="{{subTab === 'video'}}">
+      <view wx:for="{{tutorials}}" wx:key="id" class="plain-card">
+        <text class="pill pill-pink">B站国内秒开 ({{item.duration}})</text>
+        <text class="vid-title">{{item.title}}</text>
+        <text class="vid-sub">{{item.creator_hint}}</text>
+        <view class="tier-items">
+          <view wx:for="{{item.key_points}}" wx:for-item="pt" wx:key="*this" class="tier-li">
+            <view class="li-dot li-pink"></view>
+            <text class="li-text">{{pt}}</text>
+          </view>
+        </view>
+        <view class="duo-btn duo-btn-dark vid-btn" data-url="{{item.search_url}}" data-title="{{item.title}}" bindtap="copyVideoLink">
+          复制 B站实操课链接去观看
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

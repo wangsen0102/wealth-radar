@@ -1,0 +1,202 @@
+<view class="page-root {{darkMode ? 'theme-dark' : ''}}">
+  <!-- iPhone 15 灵动岛与微信胶囊精准对齐自定义导航 -->
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view class="brand-wrap">
+        <view class="brand-icon">拾</view>
+        <view>
+          <text class="brand-title">拾金闯关</text>
+          <text class="brand-sub">3万元低风险复投小工具</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content-pad">
+    <!-- 1. 多邻国顶部连胜/金币/双班次倒计时 -->
+    <view class="stats-bar">
+      <view class="stats-left">
+        <view class="pill pill-orange num">连胜 {{streakDays}} 天</view>
+        <view class="pill pill-amber num">已薅 ¥{{totalEarned}}</view>
+      </view>
+      <view class="pill pill-sky num">距{{nextSlot}}刷新 {{countdownText}}</view>
+    </view>
+
+    <!-- 2. 液态玻璃折射主卡 -->
+    <view class="hero-stage">
+      <view class="hero-orb-a"></view>
+      <view class="hero-orb-b"></view>
+      <view class="hero-glass">
+        <view class="hero-top">
+          <view class="hero-top-left">
+            <view class="hero-badge-row">
+              <text class="pill pill-emerald">双班次</text>
+              <text class="hero-edition">{{edition}}</text>
+            </view>
+            <text class="hero-caption">按 {{baseUnit === 10000 ? '10,000 元基数' : '你的 30,000 元'}}，30天比余额宝多赚</text>
+            <view class="hero-money-row">
+              <text class="hero-money num">+¥{{monthlyExtra}}</text>
+              <text class="hero-unit">/ 30天</text>
+            </view>
+          </view>
+          <view class="hero-switch">
+            <view class="hero-switch-btn {{baseUnit === 10000 ? 'active' : ''}}" data-unit="10000" bindtap="onSwitchBase">1万</view>
+            <view class="hero-switch-btn {{baseUnit === 30000 ? 'active' : ''}}" data-unit="30000" bindtap="onSwitchBase">3万</view>
+          </view>
+        </view>
+
+        <view class="hero-metrics">
+          <view class="metric-col">
+            <text class="metric-label">宏利京元宝A</text>
+            <text class="metric-val metric-emerald num">{{jdyRate}}%</text>
+          </view>
+          <view class="metric-col">
+            <text class="metric-label">深市 R-001</text>
+            <text class="metric-val metric-sky num">{{r001Rate}}%</text>
+          </view>
+          <view class="metric-col">
+            <text class="metric-label">券商新客参考</text>
+            <text class="metric-val metric-amber num">6.80%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 小金豆陪伴式进度卡 -->
+    <view class="plain-card mascot-card">
+      <view class="mascot-avatar">豆</view>
+      <view class="mascot-body">
+        <view class="mascot-head">
+          <text class="mascot-name">小金豆领航员</text>
+          <text class="mascot-pct num">通关 {{progressPct}}% · XP {{xp}}</text>
+        </view>
+        <text class="mascot-line">{{mascotLine}}</text>
+        <view class="xp-track">
+          <view class="xp-fill" style="width: {{progressPct < 12 ? 12 : progressPct}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 多邻国 S 型财富闯关地图 -->
+    <view class="plain-card path-card">
+      <view class="unit-banner">
+        <view>
+          <text class="unit-sub">第 1 阶段 (3万元起飞路线)</text>
+          <text class="unit-title">按节点通关，稳赚复投第一桶金</text>
+        </view>
+        <view class="unit-btn" bindtap="goIntel">全网情报</view>
+      </view>
+
+      <view class="path-nodes">
+        <view
+          wx:for="{{questList}}"
+          wx:key="id"
+          class="path-node-wrap"
+          style="transform: translateX({{item.offsetRpx}}rpx);"
+        >
+          <view wx:if="{{item.isCurrent}}" class="float-bubble">
+            点我挑战 (+{{item.xp}} XP)
+          </view>
+
+          <view
+            class="node-circle {{item.isDone ? 'node-gold' : item.isCurrent ? 'node-green' : 'node-sky'}}"
+            data-id="{{item.id}}"
+            bindtap="openQuest"
+          >
+            <text class="node-icon">{{item.isDone ? '✓' : item.isCurrent ? '★' : item.order}}</text>
+          </view>
+
+          <view class="node-meta" data-id="{{item.id}}" bindtap="openQuest">
+            <text class="node-title">{{item.title}}</text>
+            <text class="node-reward num">{{item.isDone ? item.rewardText : item.estLabel}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 5. 快捷直达卡 -->
+    <view class="quick-grid">
+      <view class="plain-card quick-card" bindtap="goIntel">
+        <text class="pill pill-sky">8张银行卡</text>
+        <text class="quick-title">月度立减金打卡</text>
+        <text class="quick-sub">一键复制 App 搜索词</text>
+      </view>
+      <view class="plain-card quick-card" bindtap="goCompound">
+        <text class="pill pill-amber">复投答案</text>
+        <text class="quick-title">三层雪球沙盘</text>
+        <text class="quick-sub">算清 5 年滚出多少钱</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 6. 关卡详情底部抽屉（原生 movable-view 右滑确认通关） -->
+  <view wx:if="{{activeQuest}}" class="sheet-mask" bindtap="closeQuest">
+    <view class="sheet-body" catchtap="noop">
+      <view class="sheet-head">
+        <view>
+          <view class="sheet-tags">
+            <text class="pill pill-emerald">第 {{activeQuest.order}} 关</text>
+            <text class="pill pill-amber">{{activeQuest.riskLabel}}</text>
+            <text class="pill pill-subtle">{{activeQuest.lockLabel}}</text>
+          </view>
+          <text class="sheet-title">{{activeQuest.title}}</text>
+          <text class="sheet-sub">{{activeQuest.subtitle}}</text>
+        </view>
+        <view class="sheet-close" bindtap="closeQuest">✕</view>
+      </view>
+
+      <view class="sheet-profit-box">
+        <view class="sheet-profit-col">
+          <text class="sheet-profit-label">按 10,000 元基数约赚</text>
+          <text class="sheet-profit-val metric-emerald num">¥{{activeQuest.estProfit10k}}</text>
+        </view>
+        <view class="sheet-profit-col">
+          <text class="sheet-profit-label">按你的 30,000 元约赚</text>
+          <text class="sheet-profit-val metric-amber num">¥{{activeQuest.estProfit30k}}</text>
+        </view>
+      </view>
+
+      <view class="sheet-steps">
+        <text class="sheet-steps-head">跟着做 3 步（点一下打勾记录进度）：</text>
+        <view
+          wx:for="{{activeQuest.stepsWithCheck}}"
+          wx:key="index"
+          class="step-row {{item.checked ? 'is-checked' : ''}}"
+          data-idx="{{index}}"
+          bindtap="toggleStep"
+        >
+          <view class="step-dot">{{item.checked ? '✓' : index + 1}}</view>
+          <text class="step-text">{{item.text}}</text>
+        </view>
+      </view>
+
+      <view class="pitfall-box">
+        <text class="pitfall-strong">核心避坑：</text>{{activeQuest.pitfall}}
+      </view>
+
+      <!-- 通关交互：未通关时使用原生触摸右滑确认轨道 -->
+      <view class="sheet-footer">
+        <view wx:if="{{activeQuest.isDone}}" class="done-row">
+          <text class="done-text">✓ 本关已达成 (+{{activeQuest.xp}} XP)</text>
+          <view class="duo-btn duo-btn-dark done-btn" bindtap="closeQuest">继续下一关</view>
+        </view>
+        <view wx:else class="slide-wrap">
+          <movable-area class="slide-track">
+            <text class="slide-hint">向右滑动确认完成本关 (+{{activeQuest.xp}} XP)</text>
+            <movable-view
+              class="slide-thumb"
+              direction="horizontal"
+              x="{{slideX}}"
+              damping="30"
+              bindchange="onSlideChange"
+              bindtouchend="onSlideEnd"
+            >
+              <text class="slide-thumb-arrow">»</text>
+            </movable-view>
+          </movable-area>
+          <text class="privacy-foot">仅保存到你的手机本机，绝不上传云端</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

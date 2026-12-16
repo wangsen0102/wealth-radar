@@ -1,0 +1,151 @@
+<view class="page-root {{darkMode ? 'theme-dark' : ''}}">
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-row" style="height: {{navBarHeight}}px;">
+      <view class="brand-wrap">
+        <view class="brand-icon">库</view>
+        <view>
+          <text class="brand-title">本机隐私金库</text>
+          <text class="brand-sub">100% 数据不出手机 · 每日自动备份</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content-pad">
+    <!-- 1. 数据不出手机总览 -->
+    <view class="plain-card">
+      <view class="vault-head">
+        <text class="vault-privacy">100% 数据不出手机 (本机安全沙盒)</text>
+        <text class="pill pill-emerald">零云端上传</text>
+      </view>
+      <view class="vault-kpis num">
+        <view class="vk-col">
+          <text class="vk-label">在管本金</text>
+          <text class="vk-val">¥{{activeCapStr}}</text>
+        </view>
+        <view class="vk-col">
+          <text class="vk-label">锁定中</text>
+          <text class="vk-val vk-amber">¥{{lockedCapStr}}</text>
+        </view>
+        <view class="vk-col">
+          <text class="vk-label">累计羊毛</text>
+          <text class="vk-val vk-green">¥{{totalRewardStr}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 2. 3万元在途资金与解冻台账 -->
+    <view class="plain-card">
+      <view class="sec-head-row">
+        <text class="sec-h">我的在途资金与解冻提醒</text>
+        <view class="add-pill" bindtap="toggleAddForm">{{showAddForm ? '收起' : '+ 记一笔'}}</view>
+      </view>
+
+      <view wx:if="{{showAddForm}}" class="add-form">
+        <input class="f-input" placeholder="机构或活动名称（例：工行升金有礼）" value="{{fPlatform}}" data-field="fPlatform" bindinput="onFormInput" />
+        <view class="f-row2">
+          <picker mode="selector" range="{{categories}}" value="{{fCatIdx}}" bindchange="onCatChange">
+            <view class="f-input f-picker">{{categories[fCatIdx]}} ▾</view>
+          </picker>
+          <input class="f-input num" type="digit" placeholder="投入本金 (元)" value="{{fAmount}}" data-field="fAmount" bindinput="onFormInput" />
+        </view>
+        <view class="f-row2">
+          <picker mode="date" value="{{fUnlockDate}}" bindchange="onDateChange">
+            <view class="f-input f-picker">{{fUnlockDate || '解冻日期 (选填)'}}</view>
+          </picker>
+          <input class="f-input num" type="digit" placeholder="预计奖励 (元)" value="{{fReward}}" data-field="fReward" bindinput="onFormInput" />
+        </view>
+        <input class="f-input" placeholder="备注（选填：到期后转入利润池）" value="{{fNote}}" data-field="fNote" bindinput="onFormInput" />
+        <view class="duo-btn duo-btn-green" bindtap="submitLedger">保存到本机台账</view>
+      </view>
+
+      <view wx:if="{{ledgerList.length === 0}}" class="empty-box">
+        <text class="empty-title">台账目前是空的</text>
+        <text class="empty-sub">点右上角「+ 记一笔」记录你的转入与解冻日期</text>
+      </view>
+
+      <view wx:for="{{ledgerList}}" wx:key="id" class="ledger-row">
+        <view class="ledger-left">
+          <view class="ledger-tags">
+            <text class="pill {{item.badgeCls}}">{{item.badgeText}}</text>
+            <text class="ledger-cat">{{item.category}}</text>
+          </view>
+          <text class="ledger-title">{{item.platform}}</text>
+          <text wx:if="{{item.note}}" class="ledger-note">{{item.note}}</text>
+        </view>
+        <view class="ledger-right">
+          <text class="ledger-amt num">¥{{item.amountStr}}</text>
+          <text wx:if="{{item.expected_reward > 0}}" class="ledger-rwd num">+¥{{item.rewardStr}}</text>
+          <view class="ledger-ops">
+            <view wx:if="{{item.status !== 'done'}}" class="op-btn op-done" data-id="{{item.id}}" bindtap="markDone">✓</view>
+            <view class="op-btn op-del" data-id="{{item.id}}" bindtap="delLedger">✕</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 每日自动本机备份保险箱 -->
+    <view class="plain-card">
+      <view class="sec-head-row">
+        <view>
+          <text class="sec-h">本机每日自动备份保险箱</text>
+          <text class="backup-sub">{{todayBackupHint}}</text>
+        </view>
+        <text class="pill pill-sky num">{{backups.length}} 份快照</text>
+      </view>
+
+      <view class="backup-btns">
+        <view class="duo-btn duo-btn-dark b-btn" bindtap="onManualBackup">立即备份本机</view>
+        <view class="duo-btn duo-btn-green b-btn" bindtap="onShareBackupFile">导出发微信</view>
+      </view>
+
+      <view class="backup-sub-btns">
+        <view class="sub-act-btn" bindtap="onCopyBackupText">复制备份码</view>
+        <view class="sub-act-btn" bindtap="toggleImportBox">{{showImportBox ? '取消导入' : '粘贴备份码恢复'}}</view>
+      </view>
+
+      <view wx:if="{{showImportBox}}" class="import-box">
+        <textarea class="import-ta" placeholder="粘贴此前复制的备份码文本…" value="{{importText}}" bindinput="onImportInput" maxlength="-1" />
+        <view class="duo-btn duo-btn-green" bindtap="confirmImportText">确认恢复到本机</view>
+      </view>
+
+      <view wx:if="{{backups.length > 0}}" class="snap-list">
+        <text class="snap-head">最近本机快照（点「恢复」可回滚）</text>
+        <view wx:for="{{backups}}" wx:key="createdAt" class="snap-row">
+          <view>
+            <text class="snap-time num">{{item.createdAt}}</text>
+            <text class="snap-tag">{{item.reason === 'auto' ? '每日自动' : '手动备份'}}</text>
+          </view>
+          <text class="snap-restore" data-idx="{{index}}" bindtap="onTapRestore">恢复</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 原生开关设置 -->
+    <view class="plain-card">
+      <view class="switch-row">
+        <view class="sw-left">
+          <text class="sw-title">每日自动本机备份</text>
+          <text class="sw-desc">每天首次打开自动生成快照，数据绝不出手机</text>
+        </view>
+        <switch checked="{{autoBackupEnabled}}" color="#58cc02" bindchange="onToggleAutoBackup" />
+      </view>
+
+      <view class="switch-row">
+        <view class="sw-left">
+          <text class="sw-title">08:00 与 20:00 双班次提醒</text>
+          <text class="sw-desc">首页状态栏倒计时提醒早晚最新行情</text>
+        </view>
+        <switch checked="{{refreshAlertEnabled}}" color="#1cb0f6" bindchange="onToggleRefreshAlert" />
+      </view>
+
+      <view class="switch-row last-row">
+        <view class="sw-left">
+          <text class="sw-title">暗夜液态玻璃模式</text>
+          <text class="sw-desc">适配 iPhone 15 OLED 屏夜间护眼浏览</text>
+        </view>
+        <switch checked="{{darkMode}}" color="#f5b700" bindchange="onToggleDarkMode" />
+      </view>
+    </view>
+  </view>
+</view>

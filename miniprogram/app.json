@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/quest/quest",
+    "pages/intel/intel",
+    "pages/compound/compound",
+    "pages/vault/vault"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#f3faf6",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#55665e",
+    "selectedColor": "#046c4e",
+    "backgroundColor": "#fcfffd",
+    "list": [
+      {
+        "pagePath": "pages/quest/quest",
+        "text": "闯关"
+      },
+      {
+        "pagePath": "pages/intel/intel",
+        "text": "情报"
+      },
+      {
+        "pagePath": "pages/compound/compound",
+        "text": "复投"
+      },
+      {
+        "pagePath": "pages/vault/vault",
+        "text": "金库"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拾金晨报 | 3万元稳健增值与合规羊毛监控看板</title>
+  <meta name="description" content="每日北京时间 08:00 自动轮询国内正规银行资产提升、持牌券商新客理财、国债逆回购实时行情与三层复投雪球沙盘。" />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="拾金晨报首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">拾金晨报</span>
+          <span class="brand-sub">每日 08:00 自动轮询</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="#opportunities">今日机会</a>
+        <a class="nav-link" href="#banks">8行打卡</a>
+        <a class="nav-link" href="#compounding">三层复投</a>
+        <a class="nav-link" href="#market">实时行情</a>
+        <a class="nav-link" href="#tutorials">实操视频</a>
+        <a class="nav-link" href="#ledger">3万台账</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnPreviewEmail">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="M22 7l-10 6L2 7"></path>
+          </svg>
+          <span>今日邮件</span>
+        </button>
+        <button type="button" class="icon-btn" id="btnToggleTheme" aria-label="切换亮色或暗夜黑金主题" title="切换亮色/暗夜黑金模式">
+          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ==================== Hero Section (Above the Fold) ==================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-main">
+          <div>
+            <div class="hero-meta-row">
+              <span class="meta-pill meta-pill-jade" id="metaDate">2026-12-15 星期二</span>
+              <span class="meta-pill" id="metaUpdated">实时行情已更新</span>
+              <span class="meta-pill meta-pill-gold" id="metaAiMode">保底精选与实时行情</span>
+            </div>
+            <h1 class="hero-title" id="heroHeadline">年末低息保卫战：用 8 张银行卡与 3 家券商新客为 3 万元提速</h1>
+            <p class="hero-lead" id="heroSummary">
+              所有银行资产提升、券商新客与短锁红包均已按 10,000 元基数折算到手金额与三步实操指南，省去繁琐研究，专注正规低风险稳步复投。
+            </p>
+            <div class="hero-cta-row">
+              <a class="btn btn-primary" href="#opportunities">查看今日可薅机会</a>
+              <a class="btn btn-ghost" href="#compounding">看懂「三层复投」沙盘</a>
+              <a class="btn btn-ghost" href="#ledger">管理 3 万元台账</a>
+            </div>
+          </div>
+
+          <div class="hero-kpis" aria-label="核心实时指标">
+            <div class="kpi-item">
+              <div class="kpi-label">你持仓 宏利京元宝A</div>
+              <div class="kpi-value kpi-value-jade" id="kpiJdFund">1.31%</div>
+              <div class="kpi-sub" id="kpiJdFundSub">7日年化 003711</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">深市 R-001 国债逆回购</div>
+              <div class="kpi-value" id="kpiRepo">0.94%</div>
+              <div class="kpi-sub" id="kpiRepoSub">1000元起 1天计息</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">最近解冻倒计时</div>
+              <div class="kpi-value kpi-value-gold" id="kpiUnlock">2 天</div>
+              <div class="kpi-sub" id="kpiUnlockSub">京东小金库 2,000 元</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signature Widget: Live 10,000 / 30,000 Yield Comparator -->
+        <aside class="hero-signature" aria-label="万元月收益对比标尺">
+          <div class="sig-header">
+            <div>
+              <h2 class="sig-title">每笔钱放在哪，30 天差多少？</h2>
+              <p class="sig-subtitle">基于今日真实货基行情与主流补贴按月折算</p>
+            </div>
+            <div class="segmented" role="group" aria-label="切换测算本金">
+              <button type="button" class="seg-btn is-active" data-hero-base="10000">1万元</button>
+              <button type="button" class="seg-btn" data-hero-base="30000">3万元</button>
+            </div>
+          </div>
+
+          <div class="yield-bars" id="heroYieldBars">
+            <div class="yield-row">
+              <div class="yield-row-top">
+                <span class="yield-row-name">余额宝基准<span class="yield-row-note">当前 0.74%</span></span>
+                <span class="yield-row-amt">¥6.08 / 30天</span>
+              </div>
+              <div class="yield-bar-track"><div class="yield-bar-fill yield-bar-fill-muted" style="transform:scaleX(0.11)"></div></div>
+            </div>
+            <div class="yield-row">
+              <div class="yield-row-top">
+                <span class="yield-row-name">宏利京元宝A<span class="yield-row-note">当前 1.31%</span></span>
+                <span class="yield-row-amt">¥10.77 / 30天</span>
+              </div>
+              <div class="yield-bar-track"><div class="yield-bar-fill yield-bar-fill-muted" style="transform:scaleX(0.19)"></div></div>
+            </div>
+            <div class="yield-row">
+              <div class="yield-row-top">
+                <span class="yield-row-name">8行月度资产提升<span class="yield-row-note">利息+立减金</span></span>
+                <span class="yield-row-amt">¥28.00 / 30天</span>
+              </div>
+              <div class="yield-bar-track"><div class="yield-bar-fill yield-bar-fill-gold" style="transform:scaleX(0.50)"></div></div>
+            </div>
+            <div class="yield-row">
+              <div class="yield-row-top">
+                <span class="yield-row-name">持牌券商新客理财<span class="yield-row-note">参考 6.80%</span></span>
+                <span class="yield-row-amt">¥55.89 / 30天</span>
+              </div>
+              <div class="yield-bar-track"><div class="yield-bar-fill" style="transform:scaleX(1)"></div></div>
+            </div>
+          </div>
+
+          <div class="sig-footer">
+            <span>相比躺余额宝，每月多赚约</span>
+            <span class="sig-highlight" id="heroDiffVal">+¥49.81</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== Today's Priority Actions ==================== -->
+    <section class="actions-section" aria-label="今日优先提醒">
+      <div class="container">
+        <div class="actions-grid" id="todayActionsGrid">
+          <!-- Populated dynamically from daily.json -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Opportunities Radar (10,000 Base) ==================== -->
+    <section class="section" id="opportunities">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">今日正规低风险机会雷达</h2>
+            <p class="section-desc">只收持牌银行、国内券商与大厂正规产品。拖动右侧本金滑块，全页卡片按你的资金量实时重算预计到手金额。</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" id="oppFilterGroup" role="tablist" aria-label="按品类筛选机会">
+            <button type="button" class="filter-pill is-active" data-cat="全部">全部机会</button>
+            <button type="button" class="filter-pill" data-cat="券商新客">券商新客</button>
+            <button type="button" class="filter-pill" data-cat="银行立减金">银行立减金</button>
+            <button type="button" class="filter-pill" data-cat="互联网短锁">互联网短锁</button>
+            <button type="button" class="filter-pill" data-cat="国债逆回购">国债逆回购</button>
+            <button type="button" class="filter-pill" data-cat="全球/海外视野">全球视野</button>
+          </div>
+
+          <div class="base-control">
+            <label class="base-label" for="globalCapitalSlider">测算基数</label>
+            <input type="range" id="globalCapitalSlider" class="range-slider" min="2000" max="50000" step="1000" value="10000" />
+            <span class="base-readout" id="globalCapitalReadout">¥10,000</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-quick-base="10000">1万</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-quick-base="30000">3万</button>
+          </div>
+        </div>
+
+        <div class="opp-grid" id="opportunitiesGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== User's 8-Bank Monthly Rotation Board ==================== -->
+    <section class="section" id="banks">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">你的 8 张银行卡月度轮动打卡板</h2>
+            <p class="section-desc">专为已持有的中行、工行、平安、浦发、邮储、交行、招行、广发定制。点击关键词一键复制，直接去对应手机银行搜索报名。</p>
+          </div>
+          <div class="tag tag-gold" id="banksProgressTag">本月已巡检 0 / 8 家</div>
+        </div>
+
+        <div class="banks-summary-bar">
+          <div>
+            <strong>3 万元双卡隔月归零法则：</strong>
+            不要把 3 万元拆成每张卡几千块，每月集中放进 1 家上月余额接近 0 的银行买 R1/R2 现金理财并手动报名，次月整笔搬到下一家，循环吃满增量立减金。
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnResetBanks">重置本月打卡</button>
+        </div>
+
+        <div class="banks-grid" id="banksGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Compounding Blueprint & Interactive Snowball Sandbox ==================== -->
+    <section class="section" id="compounding">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">复投到底复投什么？三层稳健滚雪球引擎</h2>
+            <p class="section-desc">直面你最关心的问题：不碰暴富幻觉，把 3 万元本金守在安全区，把薅出来的补贴与利息持续滚成可观资产。</p>
+          </div>
+        </div>
+
+        <div class="compound-intro" id="compoundingCoreAnswer">
+          复投不是去找某个神秘高息神盘，而是建立三层资金漏斗：第一层用 8 张银行卡和 3 家券商把无风险营销补贴赚出来；第二层把 3 万本金稳在生息底仓里每日自动滚利；第三层只把前两层白赚的纯利润持续定投到长期复利资产里。
+        </div>
+
+        <div class="tiers-grid" id="tiersGrid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="sandbox-grid">
+          <!-- Interactive Snowball Simulator -->
+          <div class="panel">
+            <div>
+              <h3 class="panel-title">3 万元三层复投雪球沙盘</h3>
+              <p class="panel-sub">拖动参数，对比「纯放余额宝躺平」与「本金底仓 + 羊毛补贴 + 利润复投」的真实财富差距</p>
+            </div>
+
+            <div class="sim-controls">
+              <div class="control-field">
+                <div class="control-top">
+                  <label for="simPrincipal">起步稳健本金</label>
+                  <span class="control-val" id="simPrincipalVal">¥30,000</span>
+                </div>
+                <input type="range" id="simPrincipal" class="range-slider" min="10000" max="100000" step="5000" value="30000" />
+              </div>
+
+              <div class="control-field">
+                <div class="control-top">
+                  <label for="simMonthlyWool">每月薅羊毛与省下立减金</label>
+                  <span class="control-val" id="simMonthlyWoolVal">¥150 / 月</span>
+                </div>
+                <input type="range" id="simMonthlyWool" class="range-slider" min="0" max="600" step="25" value="150" />
+              </div>
+
+              <div class="control-field">
+                <div class="control-top">
+                  <label for="simBaseRate">本金底仓参考年化 (R1/R2)</label>
+                  <span class="control-val" id="simBaseRateVal">1.8%</span>
+                </div>
+                <input type="range" id="simBaseRate" class="range-slider" min="0.8" max="3.5" step="0.1" value="1.8" />
+              </div>
+
+              <div class="control-field">
+                <div class="control-top">
+                  <label for="simProfitRate">利润复投长期参考年化 (红利/宽基)</label>
+                  <span class="control-val" id="simProfitRateVal">6.5%</span>
+                </div>
+                <input type="range" id="simProfitRate" class="range-slider" min="2.0" max="10.0" step="0.5" value="6.5" />
+              </div>
+
+              <div class="control-field">
+                <div class="control-top">
+                  <label for="simMonthlySave">每月额外工资定存 (选填)</label>
+                  <span class="control-val" id="simMonthlySaveVal">¥0 / 月</span>
+                </div>
+                <input type="range" id="simMonthlySave" class="range-slider" min="0" max="3000" step="200" value="0" />
+              </div>
+
+              <div class="control-field">
+                <div class="control-top">
+                  <label for="simYears">持续复投年数</label>
+                  <span class="control-val" id="simYearsVal">5 年</span>
+                </div>
+                <input type="range" id="simYears" class="range-slider" min="1" max="15" step="1" value="5" />
+              </div>
+            </div>
+
+            <div class="chart-legend">
+              <span><i class="legend-swatch legend-swatch-jade"></i>三层复投雪球总资产</span>
+              <span><i class="legend-swatch legend-swatch-gold"></i>余额宝躺平基准 (0.8%)</span>
+              <span class="sub-caption">鼠标悬停曲线查看逐年明细</span>
+            </div>
+
+            <div class="chart-shell" id="snowballChartShell">
+              <svg class="chart-svg" id="snowballSvg" role="img" aria-label="复投增长对比曲线图"></svg>
+              <div class="chart-tooltip" id="snowballTooltip"></div>
+            </div>
+
+            <div class="sim-summary-strip">
+              <div>
+                <div class="sim-stat-label">期末雪球总资产</div>
+                <div class="sim-stat-val sim-stat-val-jade" id="simEndTotal">¥43,720</div>
+              </div>
+              <div>
+                <div class="sim-stat-label">比余额宝躺平多赚</div>
+                <div class="sim-stat-val sim-stat-val-gold" id="simExtraGain">+¥12,500</div>
+              </div>
+              <div>
+                <div class="sim-stat-label">利润池独立滚大至</div>
+                <div class="sim-stat-val" id="simProfitPool">¥13,720</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Promo Worthiness Calculator -->
+          <div class="panel">
+            <div>
+              <h3 class="panel-title">任意活动「值不值」秒算器</h3>
+              <p class="panel-sub">遇到任何「存 X 元、锁 Y 天、送 Z 元红包/立减金」活动，1 秒算出真实折合年化</p>
+            </div>
+
+            <div class="calc-presets" aria-label="快捷示例预设">
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="jd">你刚做的京东 2000/3天</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="bank">银行 3万/30天送60</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="broker">券商新客 3万/28天</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group">
+                <label class="input-label" for="calcAmount">需锁本金 (元)</label>
+                <input type="number" id="calcAmount" class="text-input num" value="2000" min="100" step="100" />
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="calcDays">锁定天数 (天)</label>
+                <input type="number" id="calcDays" class="text-input num" value="3" min="1" step="1" />
+              </div>
+              <div class="input-group">
+                <label class="input-label" for="calcReward">奖励金额 (元)</label>
+                <input type="number" id="calcReward" class="text-input num" value="20.13" min="0" step="0.5" />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label" for="calcBaseYield">锁定期间底层产品自带年化 % (如货基 1.2%，纯活期填 0.1)</label>
+              <input type="number" id="calcBaseYield" class="text-input num" value="1.31" min="0" max="15" step="0.1" />
+            </div>
+
+            <div class="calc-verdict" id="calcVerdictBox">
+              <div class="calc-big-row">
+                <div>
+                  <div class="input-label">综合折合年化收益率</div>
+                  <div class="calc-annual" id="calcAnnualOut">123.77%</div>
+                </div>
+                <span class="tag" id="calcBadgeOut">极高性价比</span>
+              </div>
+              <p class="action-detail" id="calcAdviceOut">
+                补贴力度远超常规货基，只要确认是正规官方 App 且到期可免费提现，非常值得参与。
+              </p>
+              <div class="calc-detail-list">
+                <div class="calc-detail-row">
+                  <span>活动红包/立减金 + 期间基础利息</span>
+                  <strong class="num" id="calcTotalEarnOut">¥20.35</strong>
+                </div>
+                <div class="calc-detail-row">
+                  <span>折算成每 10,000 元同等比例收益</span>
+                  <strong class="num" id="calcPer10kOut">¥101.73</strong>
+                </div>
+                <div class="calc-detail-row">
+                  <span>相比放余额宝 (0.8%) 多赚</span>
+                  <strong class="num" id="calcVsYebOut">+¥20.22</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Live Market Benchmarks ==================== -->
+    <section class="section" id="market">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">实时底仓行情与交易日历</h2>
+            <p class="section-desc">每日定时直接从交易所与基金公开接口拉取真实报价，绝不编造虚高收益率。</p>
+          </div>
+          <span class="tag tag-neutral" id="marketSourceTag">数据源：东方财富实时行情</span>
+        </div>
+
+        <div class="market-grid">
+          <div class="panel">
+            <div>
+              <h3 class="panel-title">深市国债逆回购 (1,000 元起)</h3>
+              <p class="panel-sub">已自动结合今天星期几核算实际计息天数与扣除佣金后的每万元净赚</p>
+            </div>
+            <div class="signal-banner" id="repoSignalBanner">正在加载今日逆回购窗口信号…</div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>品种</th>
+                    <th>最新年化</th>
+                    <th>实际计息</th>
+                    <th class="align-right">每1万元净赚</th>
+                  </tr>
+                </thead>
+                <tbody id="repoTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div>
+              <h3 class="panel-title">货基 / 同业存单 / 短债真实收益对照</h3>
+              <p class="panel-sub">包含你刚买入的宏利京元宝A (003711)，直观对比不同低风险底仓的年收益</p>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>产品名称</th>
+                    <th>风险</th>
+                    <th>参考年化</th>
+                    <th class="align-right">每1万元/年</th>
+                  </tr>
+                </thead>
+                <tbody id="fundsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head" style="margin-bottom: 0;">
+            <div>
+              <h3 class="panel-title">近期可转债日历 (仅作市场追踪参考)</h3>
+              <p class="panel-sub">重要提醒：开通可转债打新权限需 20 交易日日均 10 万元资产与 2 年股票经验，3 万元阶段暂不强求，先专注券商新客与银行立减金。</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>转债代码</th>
+                  <th>简称</th>
+                  <th>申购日期</th>
+                  <th>上市日期</th>
+                  <th>信用评级</th>
+                  <th class="align-right">发行规模 (亿元)</th>
+                </tr>
+              </thead>
+              <tbody id="cbondTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Cross-Platform Digest & Bilibili Tutorials ==================== -->
+    <section class="section" id="tutorials">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">全网精华提炼与国内秒播实操课</h2>
+            <p class="section-desc">海外 X 与 YouTube 理财观点由 AI 浓缩成中文要点；实操视频采用国内直连秒开的 B站专题，绝不卡顿转圈。</p>
+          </div>
+        </div>
+
+        <div class="digest-grid" id="digestGrid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="video-grid" id="tutorialsGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Personal 30,000 Ledger (Local-Only Privacy) ==================== -->
+    <section class="section" id="ledger">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">我的 3 万元在途资金与解冻台账</h2>
+            <p class="section-desc">所有金额与记录 100% 仅保存在你当前设备的浏览器本地，绝不上传公网。支持一键导出备份，防止到期忘提现。</p>
+          </div>
+        </div>
+
+        <div class="ledger-grid">
+          <div class="panel">
+            <div class="ledger-kpis">
+              <div>
+                <div class="sim-stat-label">台账记录总本金</div>
+                <div class="sim-stat-val" id="ledgerTotalCap">¥30,000</div>
+              </div>
+              <div>
+                <div class="sim-stat-label">当前锁定中金额</div>
+                <div class="sim-stat-val sim-stat-val-gold" id="ledgerLockedCap">¥2,000</div>
+              </div>
+              <div>
+                <div class="sim-stat-label">已记录累计羊毛/收益</div>
+                <div class="sim-stat-val sim-stat-val-jade" id="ledgerTotalReward">¥20.13</div>
+              </div>
+            </div>
+
+            <div class="ledger-list" id="ledgerList">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="backup-bar">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportLedger">导出 JSON 备份</button>
+              <label class="btn btn-ghost btn-sm" for="inputImportLedger">导入备份恢复</label>
+              <input type="file" id="inputImportLedger" accept="application/json" hidden />
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetLedger">恢复初始示例</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div>
+              <h3 class="panel-title">记一笔新转入 / 锁定计划</h3>
+              <p class="panel-sub">每次参加银行活动、买券商新客或京东红包，花 10 秒记一笔，网页自动帮你倒数解冻天数</p>
+            </div>
+
+            <form class="ledger-form" id="ledgerForm">
+              <div class="input-group">
+                <label class="input-label" for="lfPlatform">平台或机构名称</label>
+                <input type="text" id="lfPlatform" class="text-input" placeholder="例如：工行升金有礼 / 银河证券新客" required />
+              </div>
+
+              <div class="form-row-2">
+                <div class="input-group">
+                  <label class="input-label" for="lfCategory">类型</label>
+                  <select id="lfCategory" class="text-input">
+                    <option value="银行立减金">银行立减金</option>
+                    <option value="券商新客">券商新客</option>
+                    <option value="互联网短锁">互联网短锁</option>
+                    <option value="国债逆回购">国债逆回购</option>
+                    <option value="稳健底仓">稳健底仓</option>
+                    <option value="利润复投">利润复投</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label class="input-label" for="lfAmount">投入本金 (元)</label>
+                  <input type="number" id="lfAmount" class="text-input num" min="1" step="100" placeholder="10000" required />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="input-group">
+                  <label class="input-label" for="lfUnlockDate">到期 / 解冻日期</label>
+                  <input type="date" id="lfUnlockDate" class="text-input" />
+                </div>
+                <div class="input-group">
+                  <label class="input-label" for="lfReward">预计奖励或利息 (元)</label>
+                  <input type="number" id="lfReward" class="text-input num" min="0" step="0.01" placeholder="50.00" />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label" for="lfNote">备忘 (可选)</label>
+                <input type="text" id="lfNote" class="text-input" placeholder="例如：别提前解冻，到期后立减金转利润池" />
+              </div>
+
+              <button type="submit" class="btn btn-primary">加入我的资金台账</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4 Iron Safety Rules ==================== -->
+    <section class="section" aria-label="风控铁律">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">本金安全四条铁律</h2>
+            <p class="section-desc">所有复利的前提是绝不亏大本金。以下四条底线请始终执行。</p>
+          </div>
+        </div>
+        <div class="safety-grid">
+          <div class="safety-item">
+            <div class="safety-num">01</div>
+            <h3 class="safety-title">只在官方应用商店 App 操作</h3>
+            <p class="safety-desc">所有银行、券商、京东、支付宝与微信活动一律在正版官方 App 内核实规则，绝不点陌生私发的高息下载链接。</p>
+          </div>
+          <div class="safety-item">
+            <div class="safety-num">02</div>
+            <h3 class="safety-title">看透高息营销补贴的边界</h3>
+            <p class="safety-desc">凡宣称长期无额度限制、保本保息超过 5% 的产品一律按高风险或骗局远离。真正正规的补贴必然限额、限期、限次数。</p>
+          </div>
+          <div class="safety-item">
+            <div class="safety-num">03</div>
+            <h3 class="safety-title">别把 3 万元错转个人养老金</h3>
+            <p class="safety-desc">个人养老金账户资金通常需锁定到退休才可取出。想领开户立减金按最低门槛 10 元或 100 元参与即可。</p>
+          </div>
+          <div class="safety-item">
+            <div class="safety-num">04</div>
+            <h3 class="safety-title">本金守 R1/R2，利润再进攻</h3>
+            <p class="safety-desc">3 万元本金只放存款、R1 货基/逆回购/券商保本新客与 R2 现金理财短债；只用白赚利润去做长期指数复投。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--ink-primary);">拾金晨报</strong>
+        <p style="margin-top: 4px;">个人低风险理财信息聚合与复投计算工具，每日定时自动刷新行情与活动情报。</p>
+      </div>
+      <div>
+        <p>免责声明：本工具仅作公开金融数据整理与合规活动提醒，不构成具体投资建议。任何转入前请以持牌机构官方 App 当期规则为准。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== Modals ==================== -->
+  <div class="modal-backdrop" id="emailModal" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="emailModalTitle">每日晨报自动推送邮件预览</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="emailModal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <iframe class="email-iframe" id="emailPreviewFrame" title="每日晨报邮件预览" src="./data/preview_email.html"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bankDetailModal" role="dialog" aria-modal="true" aria-labelledby="bankModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="bankModalTitle">银行实操详情</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="bankDetailModal">关闭</button>
+      </div>
+      <div class="modal-body" id="bankModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="videoModalTitle">实操教程</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="videoModal">关闭</button>
+      </div>
+      <div class="modal-body" id="videoModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+/* Hallmark v2.0.0 | theme: private-wealth-editorial (custom) | scope: app | genre: editorial | signature: live 10k yield comparator + 3-tier snowball sandbox */
+/* Critique: Warm editorial ivory paper with imperial jade and burnished brass, strict 4px spacing tokens, solid surface hierarchy, zero overseas CDN dependencies. */
+
+:root {
+  /* Typography (100% domestic system-safe stack, zero overseas font blocking) */
+  --font-display: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-num: "DIN Alternate", "Bahnschrift", "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* Light Theme · 温润私人财富晨报 */
+  --bg-canvas: #f5f1e8;
+  --bg-surface: #fffdf9;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #ede7da;
+  --bg-inset: #efeae0;
+  --bg-nav: #f5f1e8;
+
+  --ink-primary: #14201b;
+  --ink-secondary: #43524b;
+  --ink-muted: #68766f;
+  --ink-inverse: #faf7f0;
+
+  --accent-jade: #0d5c46;
+  --accent-jade-hover: #084232;
+  --accent-jade-soft: #e3f1eb;
+  --accent-jade-line: #b4d8ca;
+
+  --accent-gold: #946317;
+  --accent-gold-bright: #b87e22;
+  --accent-gold-soft: #f7ecd6;
+  --accent-gold-line: #e4cca0;
+
+  --accent-alert: #b04619;
+  --accent-alert-soft: #fbeae2;
+  --accent-alert-line: #ecc4b1;
+
+  --border-hairline: #e2dacb;
+  --border-strong: #c9bea9;
+  --focus-ring: #0d5c46;
+
+  /* Chart tokens */
+  --chart-snowball: #0d5c46;
+  --chart-snowball-fill: rgba(13, 92, 70, 0.14);
+  --chart-baseline: #946317;
+  --chart-baseline-fill: rgba(148, 99, 23, 0.08);
+  --chart-grid: #e2dacb;
+  --chart-axis: #68766f;
+  --chart-point-bg: #fffdf9;
+
+  /* Elevation */
+  --shadow-subtle: 0 2px 10px rgba(20, 32, 27, 0.04);
+  --shadow-float: 0 12px 32px rgba(20, 32, 27, 0.12);
+  --shadow-modal: 0 24px 64px rgba(12, 20, 16, 0.24);
+  --overlay-scrim: rgba(14, 22, 18, 0.56);
+
+  /* Strict 4px Spacing Scale */
+  --container-max: 1220px;
+  --gutter: 24px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 36px;
+  --space-8: 56px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  /* Dark Theme · 暗夜私人银行黑金 */
+  --bg-canvas: #0e1412;
+  --bg-surface: #151e1b;
+  --bg-elevated: #1b2723;
+  --bg-subtle: #1e2a26;
+  --bg-inset: #121a17;
+  --bg-nav: #0e1412;
+
+  --ink-primary: #f2ede2;
+  --ink-secondary: #b2bfb8;
+  --ink-muted: #809088;
+  --ink-inverse: #0e1412;
+
+  --accent-jade: #3bc495;
+  --accent-jade-hover: #53d6a9;
+  --accent-jade-soft: #133127;
+  --accent-jade-line: #1f5543;
+
+  --accent-gold: #e0b354;
+  --accent-gold-bright: #f1c972;
+  --accent-gold-soft: #2c2313;
+  --accent-gold-line: #544120;
+
+  --accent-alert: #ee8956;
+  --accent-alert-soft: #311d14;
+  --accent-alert-line: #623522;
+
+  --border-hairline: #24332d;
+  --border-strong: #374c43;
+  --focus-ring: #3bc495;
+
+  --chart-snowball: #3bc495;
+  --chart-snowball-fill: rgba(59, 196, 149, 0.16);
+  --chart-baseline: #e0b354;
+  --chart-baseline-fill: rgba(224, 179, 84, 0.08);
+  --chart-grid: #24332d;
+  --chart-axis: #809088;
+  --chart-point-bg: #151e1b;
+
+  --shadow-subtle: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 72px rgba(0, 0, 0, 0.65);
+  --overlay-scrim: rgba(4, 8, 6, 0.76);
+}

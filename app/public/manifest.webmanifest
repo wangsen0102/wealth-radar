@@ -1,0 +1,16 @@
+{
+  "name": "拾金闯关",
+  "short_name": "拾金作战盘",
+  "description": "1万元精锐套利红绿灯作战盘、动画比喻学堂与三层复利金树",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3faf6",
+  "theme_color": "#f3faf6",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
