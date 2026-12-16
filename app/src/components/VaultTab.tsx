@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
+import { VaultHardwareDial } from '@/components/VaultHardwareDial'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { GlassActionButton } from '@/components/liquid-glass/glass-action-button'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
@@ -156,42 +157,51 @@ export function VaultTab({
 
   return (
     <div className="space-y-4 pb-4">
-      {/* 1. 数据不出手机总览 */}
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-ink">
-            <ShieldCheck className="size-4" />
-            <span>100% 数据不出手机 (本机安全存储)</span>
+      {/* 1. 数据不出手机总览 (Obsidian 隐私硬件表盘主卡) */}
+      <section className="obsidian-bento-card rounded-[28px] p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="obsidian-subtile inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold text-accent-lime">
+                <ShieldCheck className="size-3.5" aria-hidden />
+                <span>数据不出手机</span>
+              </span>
+              <span className="rounded-full bg-accent-tungsten px-2.5 py-0.5 text-xs font-extrabold text-accent-lime-ink whitespace-nowrap">
+                零上传
+              </span>
+            </div>
+            <h2 className="text-base font-black text-obsidian-ink">本机私有金库保险箱</h2>
+            <p className="text-xs leading-relaxed text-obsidian-muted">
+              台账、打卡与每日 14 天快照全部加密留在你的设备本地，不经任何云端服务器。
+            </p>
           </div>
-          <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-bold text-emerald-ink whitespace-nowrap">
-            零上传
-          </span>
+          <VaultHardwareDial backupCount={backups.length} autoEnabled={userState.autoBackupEnabled} />
         </div>
 
-        <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-line pt-3">
-          <div>
-            <div className="text-xs text-ink-muted">在管本金</div>
-            <div className="mt-0.5 text-lg font-black text-ink tabular-nums">
+        <div className="mt-3.5 grid grid-cols-3 gap-2">
+          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
+            <div className="text-xs text-obsidian-muted">在管本金</div>
+            <div className="mt-0.5 text-base font-black text-obsidian-ink tabular-nums">
               ¥{Math.round(activeCap).toLocaleString()}
             </div>
           </div>
-          <div>
-            <div className="text-xs text-ink-muted">锁定中</div>
-            <div className="mt-0.5 text-lg font-black text-amber-ink tabular-nums">
+          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
+            <div className="text-xs text-obsidian-muted">锁定中</div>
+            <div className="mt-0.5 text-base font-black text-accent-tungsten tabular-nums">
               ¥{Math.round(lockedCap).toLocaleString()}
             </div>
           </div>
-          <div>
-            <div className="text-xs text-ink-muted">累计羊毛</div>
-            <div className="mt-0.5 text-lg font-black text-emerald-ink tabular-nums">
+          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
+            <div className="text-xs text-obsidian-muted">累计羊毛</div>
+            <div className="mt-0.5 text-base font-black text-accent-lime tabular-nums">
               ¥{totalReward.toFixed(2)}
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 2. 3 万元在途台账列表 + 记一笔 */}
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <div className="frosted-specular-card rounded-[26px] border border-line p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-black text-ink">我的在途资金与解冻提醒</h3>
           <GlassButton
@@ -382,7 +392,7 @@ export function VaultTab({
       </div>
 
       {/* 3. 每日自动本地备份保险箱 */}
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <div className="frosted-specular-card rounded-[26px] border border-line p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="flex items-center gap-1.5 text-base font-black text-ink">
@@ -485,7 +495,7 @@ export function VaultTab({
       </div>
 
       {/* 4. WebGL2 液态玻璃原生开关设置 */}
-      <div className="space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <div className="frosted-specular-card space-y-4 rounded-[26px] border border-line p-4">
         <Switch
           label="每日自动本机备份"
           description="每天首次打开自动生成一份快照，数据绝不出手机"
@@ -510,15 +520,15 @@ export function VaultTab({
       </div>
 
       {/* 5. 添加到 iPhone 主屏幕 3 步图示指南 */}
-      <div className="rounded-3xl bg-sky-tint p-4 text-xs leading-relaxed text-ink">
+      <div className="frosted-specular-card rounded-[26px] border border-line bg-sky-tint p-4 text-xs leading-relaxed text-ink">
         <div className="flex items-center gap-1.5 font-black text-sky-ink">
-          <Smartphone className="size-4" />
-          <span>添加到 iPhone 15 主屏幕（享原生满屏手势）</span>
+          <Smartphone className="size-4" aria-hidden />
+          <span>添加到 iPhone 15 主屏幕（3D 翡翠鎏金图标 · 满屏手势）</span>
         </div>
         <ol className="mt-2 space-y-1.5 text-ink-secondary">
-          <li>1. 用 iPhone 15 自带 Safari 浏览器打开本网址，点击底部工具栏正中间的「分享」图标（方框带向上箭头）。</li>
-          <li>2. 在弹出菜单中向上滑动，找到并点击「添加到主屏幕」。</li>
-          <li>3. 点右上角「添加」后，桌面会出现「拾金闯关」图标，从此点击秒开且没有浏览器地址栏。</li>
+          <li>1. 如果之前保存过旧版灰色图标，请先长按删除桌面旧书签（iOS 系统会缓存旧图标）。</li>
+          <li>2. 用 iPhone 15 自带 Safari 打开本网址，点击底部正中间「分享」按钮（方框带向上箭头），选「添加到主屏幕」。</li>
+          <li>3. 点右上角「添加」后，桌面会出现全新 3D 翡翠鎏金「拾金作战盘」图标，点击全屏秒开无地址栏。</li>
         </ol>
       </div>
 

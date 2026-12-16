@@ -34,21 +34,21 @@ export function AcademyTab({ data, userState, onMarkLessonLearned }: Props) {
   return (
     <div className="space-y-5 pb-4">
       {/* 1. 券商开户谈判清单置顶卡 */}
-      <div className="compound-hero-surface rounded-3xl p-4 shadow-card">
+      <div className="obsidian-bento-card rounded-[28px] p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-black text-on-brand">券商开户谈判必问 4 条</span>
-          <span className="rounded-full bg-duo-gold px-2.5 py-0.5 text-xs font-extrabold text-on-duo whitespace-nowrap">
+          <span className="text-sm font-black text-obsidian-ink">券商开户谈判必问 4 条</span>
+          <span className="rounded-full bg-accent-tungsten px-2.5 py-0.5 text-xs font-extrabold text-accent-lime-ink whitespace-nowrap">
             先书面确认再开户
           </span>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-on-brand opacity-95">
+        <p className="mt-2 text-xs leading-relaxed text-obsidian-muted">
           先用官方热线或持牌经理核实当期新客理财确有在售额度，并书面确认免五与一折一拖六后再提交开户。
         </p>
         <div className="mt-3">
           <GlassButton
             size="sm"
             material="tinted"
-            className="bg-surface-solid text-ink"
+            className="bg-accent-lime text-accent-lime-ink"
             icon={<Copy aria-hidden />}
             iconPosition="start"
             onClick={copyBrokerChecklist}
@@ -73,7 +73,7 @@ export function AcademyTab({ data, userState, onMarkLessonLearned }: Props) {
               key={term.id}
               type="button"
               onClick={() => openTerm(term.id)}
-              className="flex min-h-[78px] flex-col justify-between rounded-2xl border border-line bg-surface p-3 text-left transition-transform active:scale-[0.98]"
+              className="frosted-specular-card flex min-h-[78px] flex-col justify-between rounded-2xl border border-line p-3 text-left transition-transform active:scale-[0.98]"
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-xs font-black text-emerald-ink">{term.term.split(' ')[0]}</span>
@@ -116,7 +116,7 @@ export function AcademyTab({ data, userState, onMarkLessonLearned }: Props) {
           return (
             <div
               key={lesson.id}
-              className={`rounded-3xl border bg-surface p-4 ${
+              className={`frosted-specular-card rounded-3xl border p-4 ${
                 learned ? 'border-duo-green' : 'border-line'
               }`}
             >
@@ -183,11 +183,11 @@ export function AcademyTab({ data, userState, onMarkLessonLearned }: Props) {
       {/* 3. B 站国内秒开实操视频课 */}
       <div className="space-y-2.5 pt-1">
         <h2 className="flex items-center gap-1.5 px-1 text-base font-black text-ink">
-          <Play className="size-4 text-pink-ink" />
+          <Play className="size-4 text-pink-ink" aria-hidden />
           <span>B站实操短视频</span>
         </h2>
         {(data.bilibili_tutorials || []).map((v) => (
-          <div key={v.id} className="rounded-3xl border border-line bg-surface p-4">
+          <div key={v.id} className="frosted-specular-card rounded-3xl border border-line p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <span className="rounded-full bg-pink-tint px-2.5 py-0.5 text-xs font-extrabold text-pink-ink">

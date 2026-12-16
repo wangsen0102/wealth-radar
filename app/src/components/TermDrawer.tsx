@@ -58,6 +58,7 @@ export function TermText({ text, className }: { text: string; className?: string
           <button
             key={`${seg.termId}-${idx}`}
             type="button"
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()
               openTerm(seg.termId!)

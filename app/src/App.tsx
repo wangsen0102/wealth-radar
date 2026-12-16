@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { GraduationCap, Monitor, Radar, Shield, Smartphone, Sparkles, TreePine } from 'lucide-react'
+import { GraduationCap, Monitor, Radar, Shield, Smartphone, TreePine } from 'lucide-react'
 import { AcademyTab } from '@/components/AcademyTab'
 import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { RadarTab } from '@/components/RadarTab'
@@ -263,7 +263,7 @@ export default function App() {
 
       {/* 主容器 */}
       <div
-        className={`relative mx-auto min-h-dvh overflow-x-clip md:my-4 md:min-h-[852px] ${
+        className={`studio-shell-canvas relative mx-auto min-h-dvh overflow-x-clip md:my-4 md:min-h-[852px] ${
           desktopMode === 'iphone'
             ? 'w-full max-w-[430px] md:rounded-[48px] md:border-8 md:border-phone-bezel md:shadow-phone'
             : 'w-full max-w-[920px] md:rounded-3xl md:border md:border-line-strong md:shadow-phone'
@@ -276,11 +276,15 @@ export default function App() {
         )}
 
         {/* 顶部栏 */}
-        <header className="safe-top sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 pt-2 pb-3">
+        <header className="safe-top frosted-specular-card sticky top-0 z-30 flex items-center justify-between border-b border-line px-4 pt-2 pb-3">
           <div className="flex items-center gap-2.5">
-            <span className="brand-badge-surface flex size-9 items-center justify-center rounded-xl">
-              <Sparkles className="size-4.5" />
-            </span>
+            <img
+              src="./favicon.png"
+              alt="拾金作战盘 3D 图标"
+              width={36}
+              height={36}
+              className="size-9 shrink-0 rounded-xl object-cover shadow-card"
+            />
             <div>
               <h1 className="text-base leading-tight font-black tracking-tight text-ink">拾金作战盘</h1>
               <span className="block text-xs font-semibold text-ink-muted">1万元精锐套利与复利金树</span>
@@ -297,7 +301,7 @@ export default function App() {
             }
             className="flex min-h-[36px] items-center gap-2 rounded-full border border-line-strong bg-surface-solid px-3.5 text-xs font-extrabold text-ink whitespace-nowrap active:scale-95"
           >
-            <span>{userState.darkMode ? '切亮色' : '暗夜玻璃'}</span>
+            <span>{userState.darkMode ? '切亮色' : '暗夜钨金'}</span>
             <span className="h-3 w-px bg-line-strong" aria-hidden />
             <span className="text-emerald-ink tabular-nums">XP {userState.xp}</span>
           </button>
@@ -342,15 +346,18 @@ export default function App() {
           )}
         </main>
 
-        {/* 底部悬浮 WebGL2 液态玻璃 Dock（4个全新 Tab：作战 / 金树 / 学堂 / 金库） */}
+        {/* 底部悬浮胶囊 Dock（4个全新 Tab：作战 / 金树 / 学堂 / 金库） */}
         <div className="safe-bottom-dock dock-scrim pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pt-5 md:sticky">
-          <div className="pointer-events-auto">
+          <div className="floating-capsule-dock pointer-events-auto rounded-full p-1">
             <GlassTabs
               aria-label="底部主导航"
               size="lg"
               value={activeTab}
-              onValueChange={(v) => setActiveTab(v as TabId)}
-              highlightClassName="bg-emerald-tint text-emerald-ink"
+              onValueChange={(v) => {
+                setActiveTab(v as TabId)
+                window.scrollTo({ top: 0, behavior: 'auto' })
+              }}
+              highlightClassName="bg-dock-active"
               options={[
                 { value: 'radar', label: '作战', icon: <Radar /> },
                 { value: 'tree', label: '金树', icon: <TreePine /> },

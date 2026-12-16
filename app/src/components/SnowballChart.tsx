@@ -21,45 +21,28 @@ export function SnowballChart({ points }: Props) {
   if (points.length < 2) return null
 
   const width = 340
-  const height = 196
-  const pad = { top: 18, right: 16, bottom: 26, left: 48 }
+  const height = 204
+  const pad = { top: 20, right: 12, bottom: 26, left: 46 }
   const plotW = width - pad.left - pad.right
   const plotH = height - pad.top - pad.bottom
 
-  const maxVal = Math.max(...points.map((p) => p.snowballTotal), 1000)
-  const minVal = Math.min(...points.map((p) => p.baselineTotal)) * 0.94
+  const maxVal = Math.max(...points.map((p) => p.snowballTotal), 1000) * 1.04
+  const minVal = Math.min(...points.map((p) => p.baselineTotal)) * 0.88
   const span = Math.max(maxVal - minVal, 1000)
 
-  const xOf = (i: number) => pad.left + (i / (points.length - 1)) * plotW
+  const count = points.length
+  const slotW = plotW / count
+  const barW = Math.min(20, Math.max(9, slotW * 0.62))
+  const xCenter = (i: number) => pad.left + slotW * (i + 0.5)
   const yOf = (v: number) => pad.top + plotH - ((v - minVal) / span) * plotH
+  const bottomY = pad.top + plotH
 
-  const buildCurve = (coords: Array<{ x: number; y: number }>) => {
-    let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`
-    for (let i = 0; i < coords.length - 1; i++) {
-      const p0 = coords[Math.max(i - 1, 0)]
-      const p1 = coords[i]
-      const p2 = coords[i + 1]
-      const p3 = coords[Math.min(i + 2, coords.length - 1)]
-      const cp1x = p1.x + (p2.x - p0.x) / 6
-      const cp1y = p1.y + (p2.y - p0.y) / 6
-      const cp2x = p2.x - (p3.x - p1.x) / 6
-      const cp2y = p2.y - (p3.y - p1.y) / 6
-      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
-    }
-    return d
-  }
-
-  const snowCoords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.snowballTotal) }))
-  const baseCoords = points.map((p, i) => ({ x: xOf(i), y: yOf(p.baselineTotal) }))
-  const snowLine = buildCurve(snowCoords)
-  const baseLine = buildCurve(baseCoords)
-  const snowArea = `${snowLine} L ${snowCoords[snowCoords.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${snowCoords[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`
+  const basePath = points
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xCenter(i).toFixed(1)} ${yOf(p.baselineTotal).toFixed(1)}`)
+    .join(' ')
 
   const shownIdx = activeIdx ?? points.length - 1
   const activePoint = points[shownIdx]
-  const activeSnow = snowCoords[shownIdx]
-  const activeBase = baseCoords[shownIdx]
-  const colW = plotW / Math.max(points.length - 1, 1)
 
   return (
     <div className="space-y-3">
@@ -84,18 +67,20 @@ export function SnowballChart({ points }: Props) {
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="block h-[196px] w-full select-none touch-pan-y"
+        className="block h-[204px] w-full select-none touch-pan-y"
         role="img"
-        aria-label="三层复投雪球增长曲线"
+        aria-label="三层复投胶囊柱状增长图"
         onMouseLeave={() => setActiveIdx(null)}
       >
         <defs>
-          <linearGradient id="duoSnowGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--chart-snow)', stopOpacity: 0.30 }} />
-            <stop offset="100%" style={{ stopColor: 'var(--chart-snow)', stopOpacity: 0.02 }} />
+          <linearGradient id="capsuleBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style={{ stopColor: 'var(--chart-capsule-top)', stopOpacity: 1 }} />
+            <stop offset="56%" style={{ stopColor: 'var(--chart-capsule-mid)', stopOpacity: 0.92 }} />
+            <stop offset="100%" style={{ stopColor: 'var(--chart-capsule-bot)', stopOpacity: 1 }} />
           </linearGradient>
         </defs>
 
+        {/* 参考横线与万级刻度 */}
         {[0, 0.33, 0.66, 1].map((ratio, idx) => {
           const y = pad.top + plotH * (1 - ratio)
           const val = minVal + span * ratio
@@ -108,7 +93,7 @@ export function SnowballChart({ points }: Props) {
                 x2={width - pad.right}
                 y2={y}
                 stroke="currentColor"
-                strokeOpacity={idx === 0 ? 0.16 : 0.09}
+                strokeOpacity={idx === 0 ? 0.16 : 0.08}
                 strokeDasharray={idx === 0 ? undefined : '3 4'}
               />
               <text
@@ -123,91 +108,101 @@ export function SnowballChart({ points }: Props) {
           )
         })}
 
-        {points.map((p, i) => {
-          const skip = points.length > 8 ? 2 : 1
-          if (i !== 0 && i !== points.length - 1 && i % skip !== 0) return null
+        {/* Showcase 2 竖向圆角渐变胶囊柱 */}
+        {points.map((p, idx) => {
+          const cx = xCenter(idx)
+          const topY = yOf(p.snowballTotal)
+          const barH = Math.max(barW, bottomY - topY)
+          const isSelected = idx === shownIdx
+          const skip = points.length > 9 ? 2 : 1
+          const showLabel = idx === 0 || idx === points.length - 1 || idx % skip === 0
+
           return (
-            <text
+            <g
               key={p.year}
-              x={xOf(i)}
-              y={height - 6}
-              textAnchor="middle"
-              className="fill-ink-muted text-[10px] tabular-nums"
+              className="cursor-pointer"
+              onMouseEnter={() => setActiveIdx(idx)}
+              onTouchStart={() => setActiveIdx(idx)}
+              onClick={() => setActiveIdx(idx)}
             >
-              {p.year === 0 ? '起点' : `${p.year}年`}
-            </text>
+              {/* 背景隐形点击槽 */}
+              <rect
+                x={pad.left + idx * slotW}
+                y={pad.top}
+                width={slotW}
+                height={plotH}
+                fill="transparent"
+              />
+
+              {/* 竖向渐变胶囊柱 */}
+              <rect
+                x={cx - barW / 2}
+                y={bottomY - barH}
+                width={barW}
+                height={barH}
+                rx={barW / 2}
+                ry={barW / 2}
+                fill="url(#capsuleBarGrad)"
+                opacity={isSelected ? 1 : 0.56}
+              />
+
+              {/* 选中年份顶部发光圆环端点 */}
+              {isSelected && (
+                <circle
+                  cx={cx}
+                  cy={bottomY - barH + barW / 2}
+                  r={Math.min(4.5, barW * 0.28)}
+                  style={{ fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-capsule-mid)' }}
+                  strokeWidth="2.2"
+                />
+              )}
+
+              {showLabel && (
+                <text
+                  x={cx}
+                  y={height - 6}
+                  textAnchor="middle"
+                  className={`text-[10px] tabular-nums ${
+                    isSelected ? 'fill-ink font-extrabold' : 'fill-ink-muted'
+                  }`}
+                >
+                  {p.year === 0 ? '起点' : `${p.year}年`}
+                </text>
+              )}
+            </g>
           )
         })}
 
-        <path d={snowArea} fill="url(#duoSnowGrad)" />
+        {/* 余额宝 0.8% 基准对比虚线 */}
         <path
-          d={baseLine}
+          d={basePath}
           fill="none"
-          style={{ stroke: 'var(--chart-base)' }}
-          strokeWidth="2"
+          style={{ stroke: 'var(--chart-base-line)' }}
+          strokeWidth="2.2"
           strokeDasharray="4 4"
           strokeLinecap="round"
         />
-        <path
-          d={snowLine}
-          fill="none"
-          style={{ stroke: 'var(--chart-snow)' }}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-
-        <line
-          x1={activeSnow.x}
-          y1={pad.top}
-          x2={activeSnow.x}
-          y2={pad.top + plotH}
-          style={{ stroke: 'var(--chart-snow)' }}
-          strokeOpacity="0.38"
-          strokeDasharray="3 3"
-        />
         <circle
-          cx={activeBase.x}
-          cy={activeBase.y}
-          r="4"
-          style={{ fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-base)' }}
-          strokeWidth="2.2"
+          cx={xCenter(shownIdx)}
+          cy={yOf(activePoint.baselineTotal)}
+          r="3.8"
+          style={{ fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-base-line)' }}
+          strokeWidth="2"
         />
-        <circle
-          cx={activeSnow.x}
-          cy={activeSnow.y}
-          r="5.5"
-          style={{ fill: 'var(--chart-dot-fill)', stroke: 'var(--chart-snow)' }}
-          strokeWidth="3"
-        />
-
-        {points.map((p, idx) => (
-          <rect
-            key={p.year}
-            x={Math.max(pad.left, xOf(idx) - colW / 2)}
-            y={pad.top}
-            width={colW}
-            height={plotH}
-            fill="transparent"
-            className="cursor-pointer"
-            onMouseEnter={() => setActiveIdx(idx)}
-            onTouchStart={() => setActiveIdx(idx)}
-            onClick={() => setActiveIdx(idx)}
-          />
-        ))}
       </svg>
 
       <div className="flex items-center justify-between text-xs text-ink-muted">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-1 w-3.5 rounded-full bg-duo-green" />
-            三层复投雪球
+            <span className="h-2.5 w-2.5 rounded-full bg-duo-green" />
+            三层复投雪球胶囊
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1 w-3.5 rounded-full bg-duo-gold" />
             余额宝躺平 (0.8%)
           </span>
         </div>
-        <span>点按年份看明细</span>
+        <span>点按胶囊看明细</span>
       </div>
     </div>
   )

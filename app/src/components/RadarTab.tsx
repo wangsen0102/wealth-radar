@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react'
 import { Building2, Check, Clock, Copy, HelpCircle, Landmark, RefreshCw, X } from 'lucide-react'
 import { SignalCard } from '@/components/SignalCard'
 import { SignalSheet } from '@/components/SignalSheet'
+import { TacticalArcDial } from '@/components/TacticalArcDial'
 import { TermText, useGlossary } from '@/components/TermDrawer'
-import { WealthMascot } from '@/components/WealthMascot'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { toast } from '@/components/liquid-glass/glass-toast'
@@ -101,88 +100,87 @@ export function RadarTab({
 
   return (
     <div className="space-y-4 pb-4">
-      {/* 1. 小金豆领航员一句话结论 + 双班次刷新状态 */}
-      <div className="flex items-center gap-3 rounded-3xl border border-line bg-surface p-3.5 shadow-card">
-        <WealthMascot mood={greenSignals.length > 0 ? 'proud' : 'alert'} size={52} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-ink">
-              <Clock className="size-3.5" />
-              <span className="tabular-nums">
-                距{refreshInfo.nextSlotLabel}刷新 {refreshInfo.countdownText}
-              </span>
+      {/* 1. 顶尖设计榜风格：Obsidian 战术主卡 + Radial 硬件弧表 + Nano Banana 3D 罗盘主视觉 */}
+      <section className="obsidian-bento-card relative overflow-hidden rounded-[28px] p-4">
+        {/* 顶栏：双班次倒计时胶囊 + 同步按钮 */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="obsidian-subtile inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-obsidian-ink">
+            <span className="size-2 rounded-full bg-accent-lime" aria-hidden />
+            <Clock className="size-3.5 text-accent-lime" aria-hidden />
+            <span className="tabular-nums">
+              距{refreshInfo.nextSlotLabel}刷新 {refreshInfo.countdownText}
             </span>
-            <button
-              type="button"
-              disabled={refreshing}
-              onClick={handleRefresh}
-              className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-emerald-tint px-2.5 text-xs font-bold text-emerald-ink"
-            >
-              <RefreshCw className={`size-3 ${refreshing ? 'animate-spin' : ''}`} />
-              <span>{refreshing ? '同步中' : '刷新'}</span>
-            </button>
-          </div>
-          <p className="mt-1 text-sm leading-snug font-bold text-ink">
-            <TermText text={verdict} />
-          </p>
-          {data.crawl4ai_intel?.enabled && (
-            <p className="mt-1 text-xs font-semibold text-ink-muted">
-              双引擎抓取已核验 {data.crawl4ai_intel.sources_checked} 项官方公告（{data.crawl4ai_intel.engine}）
-            </p>
-          )}
+          </span>
+
+          <button
+            type="button"
+            disabled={refreshing}
+            onClick={handleRefresh}
+            className="obsidian-subtile inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3 text-xs font-extrabold text-obsidian-ink whitespace-nowrap active:scale-95"
+          >
+            <RefreshCw className={`size-3 text-accent-lime ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+            <span>{refreshing ? '同步中' : '刷新'}</span>
+          </button>
         </div>
-      </div>
 
-      {/* 2. WebGL2 折射液态玻璃核心仪表盘（3个实时数字） */}
-      <div className="relative overflow-hidden rounded-[28px] p-3">
-        <div aria-hidden className="hero-refraction-stage pointer-events-none absolute inset-0 rounded-[28px]" />
-        <div aria-hidden className="hero-orb-gold pointer-events-none absolute -top-8 -right-8 size-36 rounded-full blur-md" />
-        <div aria-hidden className="hero-orb-sky pointer-events-none absolute -bottom-10 -left-6 size-40 rounded-full blur-md" />
+        {/* 一句话今日作战指令 */}
+        <p className="mt-3 text-sm leading-snug font-bold text-obsidian-ink">
+          <TermText text={verdict} />
+        </p>
+        {data.crawl4ai_intel?.enabled && (
+          <p className="mt-1 text-xs font-semibold text-obsidian-muted">
+            双引擎抓取已核验 {data.crawl4ai_intel.sources_checked} 项官方公告（{data.crawl4ai_intel.engine}）
+          </p>
+        )}
 
-        <GlassCard tint={0.82} blur={5} className="relative w-full rounded-[22px] p-4 text-ink">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex shrink-0 items-center rounded-full bg-jade-deep px-2.5 py-0.5 text-xs font-extrabold text-on-brand whitespace-nowrap">
-                实战盘
-              </span>
-              <span className="text-xs font-bold text-ink-secondary">
-                10,000 元标准作战单元
-              </span>
+        {/* 中央双栏视觉舞台：左精密弧表 + 右 Nano Banana 3D 翡翠鎏金罗盘 */}
+        <div className="mt-3 grid grid-cols-2 items-center gap-2 py-1">
+          <div className="flex justify-center">
+            <TacticalArcDial value={greenNetSum} maxTarget={300} label="绿灯每万净赚" />
+          </div>
+          <div className="flex items-center justify-center">
+            <img
+              src="./art/hero-radar-3d.webp"
+              alt="翡翠鎏金套利战术罗盘 3D 主视觉"
+              width={128}
+              height={128}
+              className="art-3d-blend size-28 object-contain select-none sm:size-32"
+            />
+          </div>
+        </div>
+
+        {/* 底部 3 格毛玻璃子卡片 Bento 行 */}
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
+            <span className="block text-xs text-obsidian-muted">今日绿灯</span>
+            <div className="mt-0.5 text-lg font-black text-accent-lime tabular-nums">
+              <GlassCounter value={greenSignals.length} locales="zh-CN" />
+              <span className="ml-0.5 text-xs font-bold">个</span>
             </div>
-            <span className="text-xs font-bold text-ink-muted tabular-nums">
+          </div>
+          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
+            <span className="block text-xs text-obsidian-muted">标准单元</span>
+            <div className="mt-0.5 text-sm font-black text-obsidian-ink tabular-nums">
+              ¥10,000
+            </div>
+            <span className="block text-xs font-semibold text-accent-tungsten tabular-nums">
               连胜 {userState.streakDays} 天
             </span>
           </div>
-
-          <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-line pt-3">
-            <div>
-              <span className="block text-xs text-ink-muted">今日绿灯</span>
-              <div className="mt-0.5 text-2xl font-black text-emerald-ink tabular-nums">
-                <GlassCounter value={greenSignals.length} locales="zh-CN" />
-                <span className="ml-0.5 text-xs font-bold">个</span>
-              </div>
+          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
+            <span className="block text-xs text-obsidian-muted">复利金树</span>
+            <div className="mt-0.5 truncate text-sm font-black text-obsidian-ink">
+              {treeStage.current.name.replace('阶段', '')}
             </div>
-            <div>
-              <span className="block text-xs text-ink-muted">绿灯每万净赚</span>
-              <div className="mt-0.5 text-2xl font-black text-amber-ink tabular-nums">
-                ¥<GlassCounter value={greenNetSum} locales="zh-CN" />
-              </div>
-            </div>
-            <div>
-              <span className="block text-xs text-ink-muted">复利树等级</span>
-              <div className="mt-0.5 text-lg leading-tight font-black text-sky-ink">
-                {treeStage.current.name.replace('阶段', '')}
-              </div>
-              <span className="text-xs font-bold text-ink-muted tabular-nums">
-                已记 ¥{totalHarvested.toFixed(0)}
-              </span>
-            </div>
+            <span className="block text-xs font-semibold text-accent-lime tabular-nums">
+              已记 ¥{totalHarvested.toFixed(0)}
+            </span>
           </div>
-        </GlassCard>
-      </div>
+        </div>
+      </section>
 
-      {/* 2.5 不懂名词？点一下 10 秒看懂（零门槛交互工具条） */}
-      <div className="rounded-3xl border border-line bg-surface px-3.5 py-3 shadow-card">
+      {/* 2. 不懂名词？点一下 10 秒看懂（镜面毛玻璃速查胶囊条） */}
+      <div className="frosted-specular-card rounded-[24px] border border-line px-3.5 py-3">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5 text-xs font-black text-ink">
             <HelpCircle className="size-3.5 shrink-0 text-emerald-ink" aria-hidden />
@@ -199,7 +197,7 @@ export function RadarTab({
                 key={entry.id}
                 type="button"
                 onClick={() => openTerm(entry.id)}
-                className="inline-flex min-h-[34px] items-center rounded-full border border-line-strong bg-surface-subtle px-2.5 text-xs font-extrabold text-emerald-ink transition-colors hover:bg-emerald-tint whitespace-nowrap"
+                className="inline-flex min-h-[34px] items-center rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-extrabold text-emerald-ink transition-colors hover:bg-emerald-tint whitespace-nowrap"
               >
                 {entry.term.split(' ')[0]}
               </button>
@@ -216,6 +214,7 @@ export function RadarTab({
           size="sm"
           value={filterMode}
           onValueChange={(v) => setFilterMode(v as 'all' | 'green')}
+          highlightClassName="bg-dock-active"
           options={[
             { value: 'all', label: `全部 (${signals.length})` },
             { value: 'green', label: `只看绿灯 (${greenSignals.length})` },
@@ -223,9 +222,9 @@ export function RadarTab({
         />
       </div>
 
-      {/* 4. 信号卡列表（按绿灯/黄灯/红灯清晰分层） */}
+      {/* 4. 信号卡列表（混合色调 Bento 分层） */}
       {shownSignals.length === 0 ? (
-        <div className="rounded-3xl border border-line bg-surface p-5 text-center">
+        <div className="frosted-specular-card rounded-3xl border border-line p-5 text-center">
           <p className="text-sm font-bold text-ink">当前暂无绿灯信号</p>
           <p className="mt-1 text-xs text-ink-muted">
             点击「全部」可查看黄灯现金停泊工具与红灯暂停申购提示。
@@ -275,7 +274,7 @@ export function RadarTab({
             const newcomer = signals.find((s) => s.category === '券商新客')
             if (newcomer) setSelectedSignal(newcomer)
           }}
-          className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-emerald-ink/25 bg-emerald-tint px-3.5 py-2.5 text-left transition-transform active:scale-[0.99]"
+          className="frosted-specular-card flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-emerald-ink/25 px-3.5 py-2.5 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <Building2 className="size-4.5 shrink-0 text-emerald-ink" aria-hidden />
@@ -295,18 +294,18 @@ export function RadarTab({
               const newcomer = signals.find((s) => s.category === '券商新客')
               if (newcomer) setSelectedSignal(newcomer)
             }}
-            className="shrink-0 rounded-full bg-jade-deep px-2.5 py-1 text-xs font-extrabold text-on-brand whitespace-nowrap"
+            className="bento-cta-go shrink-0 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap"
           >
             查看攻略
           </button>
         </div>
       )}
 
-      {/* 5. 8 家银行卡紧凑网格（点开看详细步骤与一键复制关键词） */}
+      {/* 5. 8 家银行卡紧凑 Bento 网格 */}
       <section className="pt-2">
         <div className="mb-2.5 flex items-center justify-between">
           <h2 className="flex items-center gap-1.5 text-base font-black text-ink">
-            <Landmark className="size-4 text-emerald-ink" />
+            <Landmark className="size-4 text-emerald-ink" aria-hidden />
             <span>你的 8 张银行卡月度巡检</span>
           </h2>
           <span className="rounded-full bg-amber-tint px-2.5 py-0.5 text-xs font-bold text-amber-ink tabular-nums">
@@ -322,7 +321,7 @@ export function RadarTab({
                 key={bank.id}
                 type="button"
                 onClick={() => setSelectedBank(bank)}
-                className={`flex min-h-[68px] items-center justify-between gap-2 rounded-2xl border bg-surface px-3 py-2.5 text-left transition-transform active:scale-[0.98] ${
+                className={`frosted-specular-card flex min-h-[68px] items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-left transition-transform active:scale-[0.98] ${
                   st === 'done'
                     ? 'border-duo-green'
                     : st === 'enrolled'
@@ -374,7 +373,7 @@ export function RadarTab({
             if (e.target === e.currentTarget) setSelectedBank(null)
           }}
         >
-          <div className="max-h-[85dvh] w-full max-w-[420px] space-y-3.5 overflow-y-auto rounded-[28px] bg-surface-solid p-5 shadow-modal">
+          <div className="max-h-[85dvh] w-full max-w-[420px] space-y-3.5 overflow-y-auto rounded-[28px] border border-line-strong bg-surface-solid p-5 shadow-modal">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-bold text-emerald-ink">
@@ -390,7 +389,7 @@ export function RadarTab({
                 aria-label="关闭银行弹窗"
                 className="flex size-10 items-center justify-center rounded-full bg-surface-subtle text-ink-secondary"
               >
-                <X className="size-4.5" />
+                <X className="size-4.5" aria-hidden />
               </button>
             </div>
 
@@ -403,7 +402,7 @@ export function RadarTab({
                     size="sm"
                     material="tinted"
                     className="bg-jade-deep text-on-brand"
-                    icon={<Copy />}
+                    icon={<Copy aria-hidden />}
                     iconPosition="start"
                     onClick={() => handleCopyKeyword(kw, selectedBank.app_name)}
                   >
@@ -457,7 +456,7 @@ export function RadarTab({
                         : 'border border-line-strong bg-surface-subtle text-ink'
                     }`}
                   >
-                    {active && <Check className="size-3.5 stroke-[3]" />}
+                    {active && <Check className="size-3.5 stroke-[3]" aria-hidden />}
                     <span>{opt.label}</span>
                   </button>
                 )

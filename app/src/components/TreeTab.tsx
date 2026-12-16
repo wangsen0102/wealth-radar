@@ -4,6 +4,7 @@ import { CompoundTree } from '@/components/CompoundTree'
 import { SnowballChart, type SnowballPoint } from '@/components/SnowballChart'
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
 import { GlassCounter } from '@/components/liquid-glass/glass-counter'
+import { getTreeStageInfo } from '@/lib/storage'
 import type { DailyData, UserLocalState } from '@/types/radar'
 
 interface Props {
@@ -16,6 +17,7 @@ export function TreeTab({ data, userState }: Props) {
   const [monthlyWool, setMonthlyWool] = useState(150)
   const [monthlySave, setMonthlySave] = useState(0)
   const [years, setYears] = useState(5)
+  const [treeView, setTreeView] = useState<'3d' | 'diagram'>('3d')
 
   const harvestedYuan = useMemo(
     () =>
@@ -33,6 +35,8 @@ export function TreeTab({ data, userState }: Props) {
         .reduce((sum, x) => sum + (Number(x.amount) || 0), 0),
     [userState.ledger]
   )
+
+  const stage = useMemo(() => getTreeStageInfo(harvestedYuan), [harvestedYuan])
 
   const simResult = useMemo(() => {
     const baseRate = 0.018
@@ -74,11 +78,94 @@ export function TreeTab({ data, userState }: Props) {
 
   return (
     <div className="space-y-4 pb-4">
-      {/* 1. 复利金树 */}
-      <CompoundTree harvestedYuan={harvestedYuan} lockedPrincipal={activePrincipal} />
+      {/* 1. 复利金盆景 Obsidian 3D 主卡 / 结构图切换 */}
+      <section className="obsidian-bento-card rounded-[28px] p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <span className="obsidian-subtile inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-extrabold text-accent-lime">
+              Lv.{stage.current.level} {stage.current.name}
+            </span>
+            <h2 className="mt-2 text-lg font-black text-obsidian-ink">你的翡翠鎏金复利盆景</h2>
+            <p className="mt-0.5 text-xs text-obsidian-muted">{stage.current.desc}</p>
+          </div>
+
+          <div
+            role="group"
+            aria-label="金树视图切换"
+            className="obsidian-subtile inline-flex shrink-0 items-center gap-1 rounded-full p-1"
+          >
+            <button
+              type="button"
+              onClick={() => setTreeView('3d')}
+              className={`rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors ${
+                treeView === '3d' ? 'bg-accent-lime text-accent-lime-ink' : 'text-obsidian-muted'
+              }`}
+            >
+              3D实景
+            </button>
+            <button
+              type="button"
+              onClick={() => setTreeView('diagram')}
+              className={`rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors ${
+                treeView === 'diagram' ? 'bg-accent-lime text-accent-lime-ink' : 'text-obsidian-muted'
+              }`}
+            >
+              结构图
+            </button>
+          </div>
+        </div>
+
+        {treeView === '3d' ? (
+          <div className="mt-3 grid grid-cols-12 items-center gap-3">
+            <div className="col-span-6 flex items-center justify-center">
+              <img
+                src="./art/tree-bonsai-3d.webp"
+                alt="3D 翡翠鎏金复利金盆景"
+                width={156}
+                height={156}
+                className="art-3d-blend size-36 object-contain select-none"
+              />
+            </div>
+            <div className="col-span-6 space-y-2">
+              <div className="obsidian-subtile rounded-2xl p-2.5">
+                <span className="block text-xs text-obsidian-muted whitespace-nowrap">累计已记利润</span>
+                <strong className="mt-0.5 block text-xl font-black text-accent-lime tabular-nums">
+                  ¥{harvestedYuan.toFixed(2)}
+                </strong>
+              </div>
+              <div className="obsidian-subtile rounded-2xl p-2.5">
+                <span className="block text-xs text-obsidian-muted whitespace-nowrap">稳健护城河本金</span>
+                <strong className="mt-0.5 block text-sm font-black text-obsidian-ink tabular-nums">
+                  ¥{Math.round(activePrincipal).toLocaleString()}
+                </strong>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3">
+            <CompoundTree harvestedYuan={harvestedYuan} lockedPrincipal={activePrincipal} embedded />
+          </div>
+        )}
+
+        {/* 距下一阶段进度条 */}
+        <div className="mt-3 space-y-1.5 border-t border-obsidian-muted/20 pt-3">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className="text-obsidian-muted">
+              {stage.next ? `距离「${stage.next.name}」还差 ¥${stage.needToNext}` : '已达最高森林阶段'}
+            </span>
+            <span className="text-accent-lime tabular-nums">{stage.progressPct}%</span>
+          </div>
+          <div className="obsidian-subtile h-2.5 w-full overflow-hidden rounded-full">
+            <div
+              className="progress-bar-fill h-full w-full rounded-full"
+              style={{ transform: `scaleX(${Math.max(0.06, stage.progressPct / 100)})` }}
+            />
+          </div>
+        </div>
+      </section>
 
       {/* 2. 动态滚雪球沙盘 */}
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
+      <div className="frosted-specular-card rounded-[26px] border border-line p-4">
         <div className="mb-3 flex items-baseline justify-between gap-2">
           <div>
             <h3 className="text-base font-black text-ink">{years} 年后雪球总资产</h3>
@@ -88,7 +175,7 @@ export function TreeTab({ data, userState }: Props) {
             <div className="text-2xl font-black text-emerald-ink tabular-nums">
               ¥<GlassCounter value={simResult.endTotal} locales="zh-CN" />
             </div>
-            <div className="text-xs font-extrabold text-amber-ink tabular-nums">
+            <div className="text-xs font-extrabold text-amber-ink tabular-nums whitespace-nowrap">
               比余额宝多赚 +¥{simResult.extraGain.toLocaleString()}
             </div>
           </div>
@@ -148,11 +235,11 @@ export function TreeTab({ data, userState }: Props) {
       {/* 3. 三层资金漏斗精简执行铁律 */}
       <div className="space-y-2.5">
         <h3 className="flex items-center gap-1.5 px-1 text-sm font-black text-ink">
-          <Layers className="size-4 text-emerald-ink" />
+          <Layers className="size-4 text-emerald-ink" aria-hidden />
           <span>三层复投铁律</span>
         </h3>
         {(data.compounding?.tiers || []).map((tier, idx) => (
-          <div key={idx} className="rounded-2xl border border-line bg-surface p-3.5">
+          <div key={idx} className="frosted-specular-card rounded-2xl border border-line p-3.5">
             <div className="flex items-center justify-between gap-2">
               <strong className="text-sm font-black text-ink">
                 {tier.tier.replace(' · ', ' ')}

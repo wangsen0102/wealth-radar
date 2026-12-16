@@ -3,9 +3,10 @@ import { getTreeStageInfo } from '@/lib/storage'
 interface Props {
   harvestedYuan: number
   lockedPrincipal: number
+  embedded?: boolean
 }
 
-export function CompoundTree({ harvestedYuan, lockedPrincipal }: Props) {
+export function CompoundTree({ harvestedYuan, lockedPrincipal, embedded = false }: Props) {
   const stage = getTreeStageInfo(harvestedYuan)
   const lv = stage.current.level
 
@@ -27,6 +28,78 @@ export function CompoundTree({ harvestedYuan, lockedPrincipal }: Props) {
     { x: 192, y: 62 },
   ]
 
+  const svgBlock = (
+    <div className={`${embedded ? 'overflow-hidden rounded-2xl bg-surface-solid p-2' : 'my-3 overflow-hidden rounded-2xl bg-surface-subtle p-2'}`}>
+      <svg
+        viewBox="0 0 320 206"
+        className="block h-[206px] w-full"
+        role="img"
+        aria-label="复利金树数据图"
+      >
+        {/* 土壤与本金根系区 */}
+        <ellipse cx="160" cy="172" rx="126" ry="18" fill="var(--app-emerald-tint)" />
+        <path
+          d="M160 156 C140 166, 118 174, 96 176 M160 156 C180 166, 202 174, 224 176 M160 158 L160 180"
+          stroke="var(--color-jade-deep)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* 树干 */}
+        <rect
+          x={160 - trunkW / 2}
+          y={156 - (38 + lv * 7)}
+          width={trunkW}
+          height={42 + lv * 7}
+          rx="8"
+          fill="var(--color-duo-gold-deep)"
+        />
+
+        {/* 树冠（嫩芽以上展开） */}
+        {lv === 1 ? (
+          <g className="anim-pulse-soft" style={{ transformOrigin: '160px 118px' }}>
+            <ellipse cx="148" cy="112" rx="18" ry="10" transform="rotate(-24 148 112)" fill="var(--color-duo-green)" />
+            <ellipse cx="172" cy="112" rx="18" ry="10" transform="rotate(24 172 112)" fill="var(--color-duo-green-hi)" />
+          </g>
+        ) : (
+          <g className="anim-pulse-soft" style={{ transformOrigin: '160px 88px' }}>
+            <ellipse cx="160" cy="92" rx={canopyRx} ry={canopyRy} fill="var(--color-duo-green)" />
+            <ellipse
+              cx={160 - canopyRx * 0.42}
+              cy="98"
+              rx={canopyRx * 0.56}
+              ry={canopyRy * 0.65}
+              fill="var(--color-jade-mid)"
+            />
+            <ellipse
+              cx={160 + canopyRx * 0.42}
+              cy="96"
+              rx={canopyRx * 0.56}
+              ry={canopyRy * 0.65}
+              fill="var(--color-duo-green-hi)"
+            />
+          </g>
+        )}
+
+        {/* 羊毛利润金果子 */}
+        {fruitCoords.slice(0, fruitCount).map((pt, i) => (
+          <g key={i} className="anim-stagger-fade" style={{ animationDelay: `${i * 0.12}s` }}>
+            <circle cx={pt.x} cy={pt.y} r="7.5" fill="var(--color-duo-gold)" stroke="var(--app-surface-solid)" strokeWidth="1.5" />
+            <circle cx={pt.x - 2} cy={pt.y - 2} r="2" fill="var(--app-on-brand)" opacity="0.7" />
+          </g>
+        ))}
+
+        {/* 三处简洁标注 */}
+        <text x="160" y="198" textAnchor="middle" fill="var(--app-ink-secondary)" fontSize="10" fontWeight="700">
+          树根(稳健本金 ¥{Math.round(lockedPrincipal).toLocaleString()})   树干(底仓生息)   金果(羊毛利润 {fruitCount}颗)
+        </text>
+      </svg>
+    </div>
+  )
+
+  if (embedded) return svgBlock
+
   return (
     <div className="rounded-3xl border border-line bg-surface p-4 shadow-card">
       <div className="flex items-start justify-between gap-2">
@@ -46,73 +119,7 @@ export function CompoundTree({ harvestedYuan, lockedPrincipal }: Props) {
       </div>
 
       {/* 数据驱动 SVG 复利树：树根=本金底仓，树干=稳健收益，金果=羊毛利润 */}
-      <div className="my-3 overflow-hidden rounded-2xl bg-surface-subtle p-2">
-        <svg
-          viewBox="0 0 320 206"
-          className="block h-[206px] w-full"
-          role="img"
-          aria-label="复利金树数据图"
-        >
-          {/* 土壤与本金根系区 */}
-          <ellipse cx="160" cy="172" rx="126" ry="18" fill="var(--app-emerald-tint)" />
-          <path
-            d="M160 156 C140 166, 118 174, 96 176 M160 156 C180 166, 202 174, 224 176 M160 158 L160 180"
-            stroke="var(--color-jade-deep)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* 树干 */}
-          <rect
-            x={160 - trunkW / 2}
-            y={156 - (38 + lv * 7)}
-            width={trunkW}
-            height={42 + lv * 7}
-            rx="8"
-            fill="var(--color-duo-gold-deep)"
-          />
-
-          {/* 树冠（嫩芽以上展开） */}
-          {lv === 1 ? (
-            <g className="anim-pulse-soft" style={{ transformOrigin: '160px 118px' }}>
-              <ellipse cx="148" cy="112" rx="18" ry="10" transform="rotate(-24 148 112)" fill="var(--color-duo-green)" />
-              <ellipse cx="172" cy="112" rx="18" ry="10" transform="rotate(24 172 112)" fill="var(--color-duo-green-hi)" />
-            </g>
-          ) : (
-            <g className="anim-pulse-soft" style={{ transformOrigin: '160px 88px' }}>
-              <ellipse cx="160" cy="92" rx={canopyRx} ry={canopyRy} fill="var(--color-duo-green)" />
-              <ellipse
-                cx={160 - canopyRx * 0.42}
-                cy="98"
-                rx={canopyRx * 0.56}
-                ry={canopyRy * 0.65}
-                fill="var(--color-jade-mid)"
-              />
-              <ellipse
-                cx={160 + canopyRx * 0.42}
-                cy="96"
-                rx={canopyRx * 0.56}
-                ry={canopyRy * 0.65}
-                fill="var(--color-duo-green-hi)"
-              />
-            </g>
-          )}
-
-          {/* 羊毛利润金果子 */}
-          {fruitCoords.slice(0, fruitCount).map((pt, i) => (
-            <g key={i} className="anim-stagger-fade" style={{ animationDelay: `${i * 0.12}s` }}>
-              <circle cx={pt.x} cy={pt.y} r="7.5" fill="var(--color-duo-gold)" stroke="var(--app-surface-solid)" strokeWidth="1.5" />
-              <circle cx={pt.x - 2} cy={pt.y - 2} r="2" fill="var(--app-on-brand)" opacity="0.7" />
-            </g>
-          ))}
-
-          {/* 三处简洁标注 */}
-          <text x="160" y="198" textAnchor="middle" fill="var(--app-ink-secondary)" fontSize="10" fontWeight="700">
-            树根(稳健本金 ¥{Math.round(lockedPrincipal).toLocaleString()})   树干(底仓生息)   金果(羊毛利润 {fruitCount}颗)
-          </text>
-        </svg>
-      </div>
+      {svgBlock}
 
       {/* 距下一阶段进度条 */}
       <div className="space-y-1.5">

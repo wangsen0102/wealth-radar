@@ -18,7 +18,7 @@ export function SignalCard({ signal, isDone, onSelect }: Props) {
 
   const lightBadge =
     signal.light === 'green'
-      ? { text: '今日可动手', cls: 'bg-light-go-tint text-emerald-ink' }
+      ? { text: '今日可动手', cls: 'bento-cta-go' }
       : signal.light === 'yellow'
       ? { text: '黄灯备选', cls: 'bg-light-wait-tint text-amber-ink' }
       : { text: '红灯停看', cls: 'bg-light-stop-tint text-rose-ink' }
@@ -29,19 +29,24 @@ export function SignalCard({ signal, isDone, onSelect }: Props) {
       : '看页面'
 
   const cardSurfaceCls = isDone
-    ? 'border-duo-green opacity-80'
+    ? 'bento-signal-go opacity-85'
     : signal.light === 'green'
-    ? 'signal-card-go border-light-go-ring'
+    ? 'bento-signal-go'
     : signal.light === 'red'
-    ? 'border-line opacity-90'
-    : 'border-line'
+    ? 'bento-signal-stop opacity-95'
+    : 'bento-signal-wait'
+
+  const isGreen = signal.light === 'green'
 
   return (
     <article
-      onClick={() => onSelect(signal)}
-      className={`w-full cursor-pointer rounded-3xl border bg-surface p-4 text-left shadow-card transition-transform active:scale-[0.99] ${cardSurfaceCls}`}
+      onClick={(e) => {
+        if (e.target instanceof HTMLElement && e.target.closest('button')) return
+        onSelect(signal)
+      }}
+      className={`w-full cursor-pointer rounded-[24px] border p-4 text-left transition-transform active:scale-[0.99] ${cardSurfaceCls}`}
     >
-      {/* 顶部标题行：实色红绿灯圆点 + 标题 + 状态 */}
+      {/* 顶部标题行：实色红绿灯圆点 + 标题 + 高对比胶囊按钮 */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
@@ -54,10 +59,10 @@ export function SignalCard({ signal, isDone, onSelect }: Props) {
           <button
             type="button"
             onClick={(e) => {
-              e.stopPropagation();
-              onSelect(signal);
+              e.stopPropagation()
+              onSelect(signal)
             }}
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold ${
               isDone ? 'bg-emerald-tint text-emerald-ink' : lightBadge.cls
             }`}
           >
@@ -74,29 +79,43 @@ export function SignalCard({ signal, isDone, onSelect }: Props) {
         </div>
       </div>
 
-      {/* 表面只放 4 个核心胶囊：代码 / 投多少 / 何时买卖 / 净赚多少 */}
+      {/* 表面只放 4 个核心 Bento 胶囊：代码 / 投多少 / 何时买卖 / 净赚多少 */}
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-surface-subtle px-2.5 py-1.5">
+        <div className="rounded-xl bg-surface-solid/80 px-2.5 py-2">
           <span className="block text-xs text-ink-muted">代码或入口</span>
           <strong className="mt-0.5 block truncate text-xs font-extrabold text-ink tabular-nums">
             {signal.code}
           </strong>
         </div>
-        <div className="rounded-xl bg-surface-subtle px-2.5 py-1.5">
+        <div className="rounded-xl bg-surface-solid/80 px-2.5 py-2">
           <span className="block text-xs text-ink-muted">投多少</span>
           <strong className="mt-0.5 block truncate text-xs font-extrabold text-ink">
             {signal.amount_hint}
           </strong>
         </div>
-        <div className="rounded-xl bg-surface-subtle px-2.5 py-1.5">
+        <div className="rounded-xl bg-surface-solid/80 px-2.5 py-2">
           <span className="block text-xs text-ink-muted">何时买卖</span>
           <strong className="mt-0.5 block truncate text-xs font-extrabold text-ink">
             {signal.timing}
           </strong>
         </div>
-        <div className="rounded-xl bg-emerald-tint px-2.5 py-1.5">
-          <span className="block text-xs text-emerald-ink">每1万扣费净赚</span>
-          <strong className="mt-0.5 block truncate text-xs font-black text-emerald-ink tabular-nums">
+        <div
+          className={`rounded-xl px-2.5 py-2 ${
+            isGreen ? 'bento-profit-tile' : 'bg-emerald-tint'
+          }`}
+        >
+          <span
+            className={`block text-xs ${
+              isGreen ? 'bento-profit-label' : 'text-emerald-ink'
+            }`}
+          >
+            每1万扣费净赚
+          </span>
+          <strong
+            className={`mt-0.5 block truncate text-xs font-black tabular-nums ${
+              isGreen ? 'text-accent-lime' : 'text-emerald-ink'
+            }`}
+          >
             {netDisplay}
           </strong>
         </div>
