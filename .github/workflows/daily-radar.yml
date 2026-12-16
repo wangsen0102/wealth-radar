@@ -29,7 +29,6 @@ jobs:
         run: python scripts/daily_fetch.py
 
       - name: 可选发送每日邮件晨报
-        if: ${{ secrets.SMTP_HOST != '' && secrets.MAIL_TO != '' }}
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -37,7 +36,12 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           SITE_URL: ${{ secrets.SITE_URL }}
-        run: python scripts/send_email.py
+        run: |
+          if [ -n "$SMTP_HOST" ] && [ -n "$MAIL_TO" ]; then
+            python scripts/send_email.py
+          else
+            echo "未配置邮箱 Secrets，跳过邮件推送（行情数据已完成更新）。"
+          fi
 
       - name: 自动提交最新数据（触发腾讯云 EdgeOne Pages 自动重新发布）
         run: |
