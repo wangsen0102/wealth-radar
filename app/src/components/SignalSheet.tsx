@@ -210,7 +210,7 @@ export function SignalSheet({ signal, lofItems, brokers, isDone, onClose, onConf
                 successLabel="已记入台账"
                 onConfirm={async () => {
                   onConfirmOrder(signal)
-                  setTimeout(() => onClose(), 850)
+                  onClose()
                 }}
               >
                 {`右滑记录：我已下单 ¥${confirmAmount.toLocaleString()}`}

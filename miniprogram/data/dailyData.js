@@ -1,7 +1,7 @@
 module.exports = {
   "meta": {
     "app_name": "拾金闯关",
-    "updated_at": "2026-12-17 10:57:14",
+    "updated_at": "2026-12-17 11:55:41",
     "updated_date": "2026-12-17",
     "weekday_cn": "星期四",
     "edition": "早报 · 08:00 班次",
@@ -14,81 +14,128 @@ module.exports = {
     "ai_mode": "baseline_curated",
     "base_calc_amount": 10000,
     "user_total_capital": 30000,
-    "morning_headline": "今天绿灯 2 个（券商新客第1户（华泰/银河/华宝）、国债逆回购1天期（借钱给机构）），每万可搏约 ¥53；LOF高溢价均暂停申购窗口关闭",
+    "morning_headline": "今天绿灯 1 个（第1棒：中金财富（1年¥685+10天6.45%）），每万可搏约 ¥240；LOF高溢价均暂停申购窗口关闭",
     "morning_summary": "今日深市国债逆回购、宏利京元宝A/余额宝/零钱通及短债基金真实行情已联网刷新；配置你 Google AI Pro 附带的免费 Gemini Key 后，每天 08:00 还将自动联网提炼全网最新限时活动。",
-    "hero_verdict": "今天绿灯 2 个（券商新客第1户（华泰/银河/华宝）、国债逆回购1天期（借钱给机构）），每万可搏约 ¥53；LOF高溢价均暂停申购窗口关闭",
+    "hero_verdict": "今天绿灯 1 个（第1棒：中金财富（1年¥685+10天6.45%）），每万可搏约 ¥240；LOF高溢价均暂停申购窗口关闭",
     "grounding_sources": []
   },
-  "hero_verdict": "今天绿灯 2 个（券商新客第1户（华泰/银河/华宝）、国债逆回购1天期（借钱给机构）），每万可搏约 ¥53；LOF高溢价均暂停申购窗口关闭",
+  "hero_verdict": "今天绿灯 1 个（第1棒：中金财富（1年¥685+10天6.45%）），每万可搏约 ¥240；LOF高溢价均暂停申购窗口关闭",
   "signals": [
     {
       "id": "sig-newcomer-1",
       "light": "green",
       "category": "券商新客",
-      "title": "券商新客第1户（华泰/银河/华宝）",
-      "code": "新客收益凭证",
-      "venue": "持牌券商官方 App",
-      "amount_hint": "1万至5万",
-      "timing": "开户后28天自动回款",
-      "net_per_10k": 52.16,
-      "net_note": "常见4%至7%（以当期App为准），按6.8%算",
-      "plain_line": "富途不占A股名额，先核实当期新客理财有额度再开第1家，绝不盲开浪费资格",
+      "title": "第1棒：中金财富（1年¥685+10天6.45%）",
+      "code": "中金95532企微+新客",
+      "venue": "中金财富 App",
+      "amount_hint": "共3万(1万+2万)",
+      "timing": "今日开户入金拆两笔买",
+      "net_per_10k": 240.11,
+      "net_note": "3万合计稳拿¥720.34(折合每万¥240.11)",
+      "plain_line": "中金已确认无入金门槛给万1与逆回购1折！1万买1年6.85%拿¥685，2万买10天6.45%拿¥35.34，买完务必关掉自动扫单",
       "analogy_id": "newcomer",
-      "lock_days": 28,
-      "max_amount": 50000,
+      "lock_days": 10,
+      "max_amount": 30000,
       "steps": [
         {
-          "screen": "微信/官方公众号沟通费率",
+          "screen": "扫码开户并转入3万元",
           "rows": [
-            "联系券商官方客户经理",
-            "发送下方开户确认清单",
-            "收到书面费率回复后再开户"
-          ],
-          "tap": 1,
-          "caption": "先谈妥免5和一折再开户，别自己在应用商店盲开默认高佣金账户"
-        },
-        {
-          "screen": "手机App 首页",
-          "rows": [
-            "我的资产",
-            "理财商城",
-            "新客专享区",
-            "银证转账"
-          ],
-          "tap": 2,
-          "caption": "开户绑卡后，点App底部「理财」，找「新客专享」"
-        },
-        {
-          "screen": "新客专享列表",
-          "rows": [
-            "R1 本金保障型收益凭证 (28天)",
-            "R3 混合基金体验"
+            "找中金客户经理专属二维码开户",
+            "绑定银行卡银证转账 30,000 元",
+            "确认万1+逆回购1折无资金门槛"
           ],
           "tap": 0,
-          "caption": "只买带「本金保障 / R1」字样的28天期凭证，到期自动回银行卡"
+          "caption": "营业部经理已核实零门槛开户即给万1与逆回购1折，先转入3万备战"
+        },
+        {
+          "screen": "中金财富 App → 我的",
+          "rows": [
+            "我的资产",
+            "新客权益（1万1年6.85%）",
+            "企微专属（2万10天6.45%）",
+            "关闭自动扫单开关"
+          ],
+          "tap": 1,
+          "caption": "1万在「我的-新客权益」买一年期稳拿¥685；2万找企微经理买10天6.45%"
+        },
+        {
+          "screen": "重要防坑：关闭自动扫单",
+          "rows": [
+            "理财/现金管理设置",
+            "关闭「自动扫单 / 余额自动买」",
+            "等10天后提走2万去华泰"
+          ],
+          "tap": 1,
+          "caption": "买完一定要关「自动扫单」，保证2万在10天后顺畅提现接力第2棒华泰"
         }
       ],
       "scripts": [
         {
-          "label": "复制开户谈判暗号",
-          "text": "请书面确认：1. 场内基金/ETF 佣金万0.5免5；2. 场内LOF申购费1折；3. 支持深市一拖六加挂批量申购；4. 新客理财当期利率、额度、期限、募集期天数。"
+          "label": "复制给中金经理的确认话术",
+          "text": "我这边开户转3万，1万买一年685那款，2万买企微10天6.45%那款。麻烦帮我把股票万1和逆回购1折挂好，另外把「自动扫单」关闭入口截图发我一下，免得10天后2万被锁住。"
         }
       ],
-      "risk_boundary": "银河、华宝常被社区提及可谈出上述条件但不作承诺；认准本金保障型 R1，封闭期不可提前赎回。",
-      "source": "持牌券商公开新客规则（以开户页面为准）"
+      "risk_boundary": "1万元锁1年拿¥685期间不可提前支取；2万元企微理财锁10天到期即可提现接力第2棒。另请同时完成东方财富线上销户。",
+      "source": "中金财富壹方中心营业部经理及95532核实"
+    },
+    {
+      "id": "sig-newcomer-2",
+      "light": "yellow",
+      "category": "券商新客",
+      "title": "第2棒：华泰接力（63天5.68%+1折逆回购）",
+      "code": "涨乐财富通VIP",
+      "venue": "华泰证券官方渠道",
+      "amount_hint": "2万(+可选5千)",
+      "timing": "等中金10天到期提现后开",
+      "net_per_10k": 98.04,
+      "net_note": "2万×63天5.68%赚¥196.08(可叠5千赚¥29.15)",
+      "plain_line": "中金2万10天后一到期就转战华泰：开户当日入金≥1.1万享万1与逆回购1折，选63天5.68%吃满3个月高息",
+      "analogy_id": "newcomer",
+      "lock_days": 63,
+      "max_amount": 25000,
+      "steps": [
+        {
+          "screen": "确认东方财富已销户 + 专属链接开户",
+          "rows": [
+            "第10天从中金提走2万到银行卡",
+            "点华泰专属VIP通道完成开户",
+            "开户当日立刻入金≥11,000元"
+          ],
+          "tap": 2,
+          "caption": "记住必须「开户当日」入金≥1.1万（次日再入就要2万门槛才能调万1和1折）"
+        },
+        {
+          "screen": "涨乐财富通 → 新客专享",
+          "rows": [
+            "三选一：年化5.68% · 63天 · 2万",
+            "叠加区：年化6.08% · 35天 · 5千",
+            "49天4% / 35天4%（不划算）"
+          ],
+          "tap": 0,
+          "caption": "果断选63天5.68%吃¥196.08，若有额外5千闲钱可叠加35天6.08%"
+        }
+      ],
+      "scripts": [
+        {
+          "label": "复制开户后费率核对短信",
+          "text": "我今天通过专属链接开完华泰并已当天入金2万，麻烦帮我核对：股票万1、ETF万0.5、可转债十万分之4、国债逆回购1折是否已提交下调生效。"
+        }
+      ],
+      "risk_boundary": "务必通过VIP渠道链接开户并在开户当日转入≥1.1万；第3个A股名额在东财销户完后留给中国银河证券（谈2万ETF免五+一拖六）。",
+      "source": "华泰VIP渠道实测条件"
     },
     {
       "id": "sig-repo-131810",
-      "light": "green",
+      "light": "yellow",
       "category": "逆回购",
       "title": "国债逆回购1天期（借钱给机构）",
       "code": "131810",
       "venue": "证券 App",
       "amount_hint": "1000元整数倍",
       "timing": "今日(周四) 14:30前",
-      "net_per_10k": 0.76,
-      "net_note": "计3天息(昨收1.05%)",
-      "plain_line": "大机构押国债向你借1晚钱极稳，周四14:30前借1天赚周五六日3天息",
+      "net_per_10k": 0.78,
+      "net_note": "计3天息(昨收1.06%)",
+      "plain_line": "虽是周四计3天息，但昨收仅1.06%（1万扣1毛费只赚¥0.78），仅顺手扫证券账户零钱，别特意从高息新客/银行挪钱来做",
       "analogy_id": "repo",
       "lock_days": 3,
       "max_amount": 30000,
@@ -466,7 +513,7 @@ module.exports = {
       "nav_date": "2026-12-15",
       "premium_pct": 12.72,
       "sgzt": "暂停申购",
-      "turnover_wan": 1502.0,
+      "turnover_wan": 1835.3,
       "net_per_1k": 125.95,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到",
@@ -478,13 +525,13 @@ module.exports = {
       "name": "标普信息科技LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 6.188,
+      "market_price": 6.184,
       "nav": 5.5065,
       "nav_date": "2026-12-15",
-      "premium_pct": 12.38,
+      "premium_pct": 12.3,
       "sgzt": "暂停申购",
-      "turnover_wan": 6020.0,
-      "net_per_1k": 122.55,
+      "turnover_wan": 6783.4,
+      "net_per_1k": 121.75,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到",
       "limit_note": "交易状态：暂停申购 （单日累计购买上限10元） 开放赎回",
@@ -495,13 +542,13 @@ module.exports = {
       "name": "国投白银LOF",
       "market": "深市(可一拖六)",
       "is_qdii": false,
-      "market_price": 1.276,
+      "market_price": 1.278,
       "nav": 1.1437,
       "nav_date": "2026-12-16",
-      "premium_pct": 11.57,
+      "premium_pct": 11.74,
       "sgzt": "暂停申购",
-      "turnover_wan": 2078.0,
-      "net_per_1k": 114.45,
+      "turnover_wan": 2486.3,
+      "net_per_1k": 116.15,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到",
       "limit_note": "交易状态：暂停申购 （单日累计购买上限100元） 开放赎回",
@@ -512,13 +559,13 @@ module.exports = {
       "name": "标普500LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 3.071,
+      "market_price": 3.062,
       "nav": 2.8185,
       "nav_date": "2026-12-15",
-      "premium_pct": 8.96,
+      "premium_pct": 8.64,
       "sgzt": "暂停申购",
-      "turnover_wan": 601.0,
-      "net_per_1k": 88.35,
+      "turnover_wan": 777.5,
+      "net_per_1k": 85.15,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -527,13 +574,13 @@ module.exports = {
       "name": "原油LOF易方达",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 1.766,
+      "market_price": 1.77,
       "nav": 1.6886,
       "nav_date": "2026-12-15",
-      "premium_pct": 4.58,
+      "premium_pct": 4.82,
       "sgzt": "暂停申购",
-      "turnover_wan": 7948.0,
-      "net_per_1k": 44.55,
+      "turnover_wan": 10936.9,
+      "net_per_1k": 46.95,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -542,13 +589,13 @@ module.exports = {
       "name": "南方原油LOF",
       "market": "沪市",
       "is_qdii": true,
-      "market_price": 1.872,
+      "market_price": 1.877,
       "nav": 1.7975,
       "nav_date": "2026-12-15",
-      "premium_pct": 4.14,
+      "premium_pct": 4.42,
       "sgzt": "暂停申购",
-      "turnover_wan": 12213.0,
-      "net_per_1k": 40.15,
+      "turnover_wan": 18273.8,
+      "net_per_1k": 42.95,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -557,13 +604,13 @@ module.exports = {
       "name": "华宝油气LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 0.823,
+      "market_price": 0.827,
       "nav": 0.7952,
       "nav_date": "2026-12-15",
-      "premium_pct": 3.5,
+      "premium_pct": 4.0,
       "sgzt": "暂停申购",
-      "turnover_wan": 1371.0,
-      "net_per_1k": 33.75,
+      "turnover_wan": 2632.5,
+      "net_per_1k": 38.75,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -572,13 +619,13 @@ module.exports = {
       "name": "石油基金LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 2.032,
+      "market_price": 2.038,
       "nav": 2.0008,
       "nav_date": "2026-12-15",
-      "premium_pct": 1.56,
+      "premium_pct": 1.86,
       "sgzt": "暂停申购",
-      "turnover_wan": 218.0,
-      "net_per_1k": 14.35,
+      "turnover_wan": 302.7,
+      "net_per_1k": 17.35,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -592,7 +639,7 @@ module.exports = {
       "nav_date": "2026-12-15",
       "premium_pct": -0.17,
       "sgzt": "开放申购",
-      "turnover_wan": 33.0,
+      "turnover_wan": 44.7,
       "net_per_1k": -2.95,
       "light": "red",
       "reason": "溢价不足或已折价"
@@ -607,7 +654,7 @@ module.exports = {
       "nav_date": "2026-12-15",
       "premium_pct": -1.29,
       "sgzt": "暂停申购",
-      "turnover_wan": 243.0,
+      "turnover_wan": 257.8,
       "net_per_1k": -14.15,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
@@ -617,13 +664,13 @@ module.exports = {
       "name": "中概互联网LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 0.78,
+      "market_price": 0.779,
       "nav": 0.7906,
       "nav_date": "2026-12-15",
-      "premium_pct": -1.34,
+      "premium_pct": -1.47,
       "sgzt": "开放申购",
-      "turnover_wan": 141.0,
-      "net_per_1k": -14.65,
+      "turnover_wan": 147.7,
+      "net_per_1k": -15.95,
       "light": "red",
       "reason": "溢价不足或已折价"
     },
@@ -632,13 +679,13 @@ module.exports = {
       "name": "印度基金LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 1.346,
+      "market_price": 1.345,
       "nav": 1.3772,
       "nav_date": "2026-12-15",
-      "premium_pct": -2.27,
+      "premium_pct": -2.34,
       "sgzt": "限制大额申购",
-      "turnover_wan": 2518.0,
-      "net_per_1k": -23.95,
+      "turnover_wan": 3365.0,
+      "net_per_1k": -24.65,
       "light": "red",
       "reason": "溢价不足或已折价"
     }
@@ -650,7 +697,7 @@ module.exports = {
       "market_price": 114.298,
       "latest_nav": 114.3024,
       "nav_date": "2026-12-16",
-      "turnover_yi": 314.31,
+      "turnover_yi": 360.07,
       "recent_annual_pct": 1.35,
       "est_year_per_10k": 135.0,
       "fee_rate": 0.2,
@@ -661,10 +708,10 @@ module.exports = {
     {
       "code": "511880",
       "name": "银华日利ETF",
-      "market_price": 101.058,
+      "market_price": 101.059,
       "latest_nav": 101.0586,
       "nav_date": "2026-12-16",
-      "turnover_yi": 90.19,
+      "turnover_yi": 109.44,
       "recent_annual_pct": 1.04,
       "est_year_per_10k": 104.0,
       "fee_rate": 0.39,
@@ -675,10 +722,10 @@ module.exports = {
     {
       "code": "511990",
       "name": "华宝添益ETF",
-      "market_price": 99.998,
+      "market_price": 99.997,
       "latest_nav": 100.0,
       "nav_date": "2026-12-16",
-      "turnover_yi": 41.28,
+      "turnover_yi": 46.28,
       "recent_annual_pct": 1.0,
       "est_year_per_10k": 100.0,
       "fee_rate": 0.39,
@@ -689,10 +736,10 @@ module.exports = {
     {
       "code": "511520",
       "name": "政金债ETF富国",
-      "market_price": 119.848,
+      "market_price": 119.795,
       "latest_nav": 120.191,
       "nav_date": "2026-12-16",
-      "turnover_yi": 9.35,
+      "turnover_yi": 12.39,
       "recent_annual_pct": 7.96,
       "est_year_per_10k": 796.0,
       "fee_rate": 0.2,
@@ -893,11 +940,11 @@ module.exports = {
         "term_days": 1,
         "occupy_days": 3,
         "min_amount": 1000,
-        "rate": 1.05,
+        "rate": 1.065,
         "prev_rate": 1.025,
         "high": 1.175,
-        "low": 1.05,
-        "net_per_10k": 0.76,
+        "low": 1.025,
+        "net_per_10k": 0.78,
         "fee_per_10k": 0.1,
         "suitable_for_30k": true
       },
@@ -908,7 +955,7 @@ module.exports = {
         "term_days": 2,
         "occupy_days": 4,
         "min_amount": 1000,
-        "rate": 1.08,
+        "rate": 1.075,
         "prev_rate": 1.035,
         "high": 1.165,
         "low": 1.01,
@@ -968,11 +1015,11 @@ module.exports = {
         "term_days": 1,
         "occupy_days": 3,
         "min_amount": 100000,
-        "rate": 1.095,
+        "rate": 1.085,
         "prev_rate": 1.04,
         "high": 1.195,
-        "low": 1.095,
-        "net_per_10k": 0.8,
+        "low": 1.05,
+        "net_per_10k": 0.79,
         "fee_per_10k": 0.1,
         "suitable_for_30k": false
       }
@@ -1339,19 +1386,35 @@ module.exports = {
   ],
   "recommended_brokers": [
     {
+      "id": "cicc",
+      "name": "中金财富",
+      "app_name": "中金财富 App",
+      "hotline": "95532",
+      "slot_order": 1,
+      "slot_badge": "第1棒首选 · 已谈妥零门槛一折",
+      "typical_rate": "6.85%（1年1万）+ 6.45%（10天2万企微）",
+      "typical_term": "10天短打 + 365天打底",
+      "typical_quota": "合计 3万元（稳赚 ¥720.34）",
+      "why_for_you": "营业部经理已确认：无额外入金门槛即享股票万1与国债逆回购1折！1万买1年稳拿¥685，2万买10天企微理财6.45%拿¥35.34，买完记得关闭「自动扫单」方便10天后提现接力华泰。",
+      "check_items": [
+        "开户后先转入3万：App内「我的-新客权益」买1万一年期(¥685)，企业微信联系客户经理买2万10天期(6.45%)",
+        "下单后在App关闭「自动扫单/余额理财」，避免2万到期后被自动锁定耽误接力华泰"
+      ]
+    },
+    {
       "id": "huatai",
       "name": "华泰证券",
       "app_name": "涨乐财富通",
       "hotline": "95597",
-      "slot_order": 1,
-      "slot_badge": "第1户首选 · 新手最顺手",
-      "typical_rate": "约 4%～6%（以当期为准）",
-      "typical_term": "14天～28天（常见多档短期限）",
-      "typical_quota": "常见 1万～5万元",
-      "why_for_you": "头部上市大券商，App 新手引导清晰，适合零基础开人生第一户练手新客理财与国债逆回购。",
+      "slot_order": 2,
+      "slot_badge": "第2棒接力 · 10天后2万再吃一轮",
+      "typical_rate": "5.68%（63天2万）+ 6.08%（35天5千）",
+      "typical_term": "35天～63天",
+      "typical_quota": "合计 2.5万元（可再赚 ¥225.23）",
+      "why_for_you": "等中金财富的2万元10天后到期提现，通过专属VIP通道开华泰：开户当日入金≥1.1万即可申请股票万1、ETF万0.5及逆回购1折（次日需2万）。",
       "check_items": [
-        "打 95597 或问持牌客户经理，核实当期新客理财真实年化、额度与购买截止天数",
-        "确认股票/场内ETF佣金费率及国债逆回购手续费折扣，勿在应用商店默认链接盲开"
+        "务必通过客户经理专属渠道链接开户并当日转入≥1.1万元，锁定万1与逆回购1折",
+        "新客三选一果断选「年化5.68%、63天、2万」(赚¥196.08)，若有余钱再叠加「6.08%、35天、5千」"
       ]
     },
     {
@@ -1359,79 +1422,45 @@ module.exports = {
       "name": "中国银河证券",
       "app_name": "中国银河证券",
       "hotline": "95551",
-      "slot_order": 1,
-      "slot_badge": "第1户备选 · 央企全能户",
+      "slot_order": 3,
+      "slot_badge": "第3棒工具户 · 销东财后留位",
       "typical_rate": "约 4%～5.5%（以当期为准）",
-      "typical_term": "14天～30天",
-      "typical_quota": "常见 1万～3万元",
-      "why_for_you": "中央汇金旗下老牌央企券商，社区常反馈适合谈场内ETF免五与深市一拖六，兼顾新客羊毛与长期低费工具户。",
+      "typical_term": "14天～30天 + 长期工具权益",
+      "typical_quota": "2万元门槛谈长期费率",
+      "why_for_you": "正在线上注销2022年开通但从未交易的东方财富，腾出第3个A股名额留给银河！央企大券商适合用2万门槛谈场内ETF免五、深市一拖六与1折逆回购。",
       "check_items": [
-        "先让持牌客户经理书面确认：场内ETF是否免五、LOF申购是否1折、是否支持一拖六",
-        "核实当期新客收益凭证/报价回购的真实年化与单人限额后再提交开户"
+        "先完成东方财富线上销户生效，再联系银河客户经理书面确认：2万入金能否给ETF免五、一拖六及1折逆回购",
+        "若银河当期政策收紧，同档可对比申万宏源（95523）或国泰海通（95521）再定夺"
       ]
     },
     {
-      "id": "hwabao",
-      "name": "华宝证券",
-      "app_name": "华宝智投",
-      "hotline": "400-820-9898",
-      "slot_order": 2,
-      "slot_badge": "第2户推荐 · 智能条件单",
-      "typical_rate": "约 5%～7%（以当期为准）",
-      "typical_term": "7天～14天（短打性价比高）",
-      "typical_quota": "常见 1万～3万元",
-      "why_for_you": "主打场内现金ETF与智能条件单，短期限新客活动常较有吸引力，适合作为第 2 户接力并承接闲钱现金ETF。",
-      "check_items": [
-        "核实当期短期限新客理财真实利率、额度及封闭天数",
-        "确认场内ETF交易是否免五及条件单免费使用权益"
-      ]
-    },
-    {
-      "id": "guojin",
-      "name": "国金证券",
-      "app_name": "国金佣金宝",
-      "hotline": "95310",
-      "slot_order": 2,
-      "slot_badge": "第2户备选 · 互联网低佣",
+      "id": "sws",
+      "name": "申万宏源证券",
+      "app_name": "申万宏源大赢家",
+      "hotline": "95523",
+      "slot_order": 3,
+      "slot_badge": "第3户备选 · 央企低门槛工具户",
       "typical_rate": "约 4.5%～6%（以当期为准）",
       "typical_term": "14天～28天",
       "typical_quota": "常见 1万～5万元",
-      "why_for_you": "老牌互联网低佣券商，闲置资金自动理财体验顺滑，适合追求低佣省心的新手与华宝二选一。",
+      "why_for_you": "央企头部券商，如中国银河第3户费率谈不拢，申万宏源常可谈较低门槛的逆回购1折与场内基金低佣，可做第3席位平替。",
       "check_items": [
-        "核实当期新客理财真实年化与开户后可买天数窗口",
-        "确认默认交易佣金率与闲置资金自动理财规则"
+        "开户前书面核对逆回购是否1折、ETF与可转债费率及新客收益凭证实际额度"
       ]
     },
     {
-      "id": "cmb",
-      "name": "招商证券",
-      "app_name": "招商证券",
-      "hotline": "95565",
+      "id": "gtht",
+      "name": "国泰海通证券",
+      "app_name": "君弘 App",
+      "hotline": "95521",
       "slot_order": 3,
-      "slot_badge": "第3户留位 · 联动招行卡",
-      "typical_rate": "约 4%～5%（以当期为准）",
-      "typical_term": "短期限（以当期App为准）",
+      "slot_badge": "第3户备选 · 综合龙头",
+      "typical_rate": "约 4.5%～6%（以当期为准）",
+      "typical_term": "14天～28天",
       "typical_quota": "常见 1万～5万元",
-      "why_for_you": "你已有招商银行卡，三方存管银证转账最顺手；第3个A股名额极其宝贵，建议先留空等前2户到期再开。",
+      "why_for_you": "整合后的超大型头部券商，新客短期理财节奏稳定、资金通道稳健，可作银河/申万之外的第3户备选方案。",
       "check_items": [
-        "第 3 个名额切勿早早用完，等前 2 户新客到期或季末促销加码时再动手",
-        "开户时绑定你名下招商银行储蓄卡，并先核实当期新客额度"
-      ]
-    },
-    {
-      "id": "gf",
-      "name": "广发证券",
-      "app_name": "广发易淘金",
-      "hotline": "95575",
-      "slot_order": 3,
-      "slot_badge": "第3户备选 · 联动广发卡",
-      "typical_rate": "约 4%～5.5%（以当期为准）",
-      "typical_term": "短期限（以当期App为准）",
-      "typical_quota": "常见 1万～5万元",
-      "why_for_you": "你已有广发银行卡，投研与基金工具齐全，可与招商证券二选一作为第 3 个A股备用槽位。",
-      "check_items": [
-        "确认广发银行卡三方存管绑定顺畅且当期新客理财确有在售额度",
-        "留好最后 1 个A股账户槽位，不冲动开户"
+        "核实当期新客理财真实额度、起购门槛与逆回购折扣后再决定是否启用第3个名额"
       ]
     }
   ],
@@ -1584,7 +1613,7 @@ module.exports = {
     }
   ],
   "discovery_feed": {
-    "updated_at": "2026-12-17 10:58:11",
+    "updated_at": "2026-12-17 11:56:19",
     "shift_label": "早班全网奇遇",
     "explored_angles": [
       "同业存单与短债息差扫描",
@@ -1636,7 +1665,7 @@ module.exports = {
   "crawl4ai_intel": {
     "enabled": true,
     "engine": "crawl4ai 0.9.6",
-    "updated_at": "2026-12-17 10:58:11",
+    "updated_at": "2026-12-17 11:56:19",
     "sources_checked": 7,
     "treasury_notices": [
       {
@@ -1645,12 +1674,12 @@ module.exports = {
         "url": "https://bond.eastmoney.com/"
       },
       {
-        "title": "债市早参12月17日|信用债仍未企稳，“24珠海九洲MTN001”收益率高达106%；金科股份提前锁定退市",
+        "title": "债市公告精选 |“22万科MTN005”本金拟展期三年；凯迪生态收到多个债权确认纠纷案件书涉案金额合计3亿",
         "date": "",
         "url": "https://bond.eastmoney.com/"
       },
       {
-        "title": "债市要闻【上清所：将于12月15日起推出债券发行缴款线上化服务】上海清算所发布《银行间市场清算所股份有限公司关于推出债券发行缴款线上化服…",
+        "title": "债市早参12月17日|信用债仍未企稳，“24珠海九洲MTN001”收益率高达106%；金科股份提前锁定退市",
         "date": "",
         "url": "https://bond.eastmoney.com/"
       }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Building2, Check, Clock, Compass, Copy, ExternalLink, HelpCircle, Landmark, RefreshCw, Shuffle, X } from 'lucide-react'
+import { Building2, Check, ChevronDown, ChevronUp, Clock, Compass, Copy, ExternalLink, HelpCircle, Landmark, RefreshCw, RotateCcw, Shuffle, X } from 'lucide-react'
 import { SignalCard } from '@/components/SignalCard'
 import { SignalSheet } from '@/components/SignalSheet'
 import { TacticalArcDial } from '@/components/TacticalArcDial'
@@ -17,6 +17,7 @@ interface Props {
   brokers: BrokerGuide[]
   userState: UserLocalState
   onConfirmSignal: (signal: Signal) => void
+  onUndoSignal: (signalId: string) => void
   onUpdateBankStatus: (bankId: string, status: 'todo' | 'enrolled' | 'done') => void
   onRefreshNow: () => Promise<void>
 }
@@ -26,11 +27,13 @@ export function RadarTab({
   brokers,
   userState,
   onConfirmSignal,
+  onUndoSignal,
   onUpdateBankStatus,
   onRefreshNow,
 }: Props) {
   const { openTerm } = useGlossary()
   const [filterMode, setFilterMode] = useState<'all' | 'green'>('all')
+  const [showDoneSignals, setShowDoneSignals] = useState(false)
   const [selectedSignal, setSelectedSignal] = useState<Signal | null>(null)
   const [selectedBank, setSelectedBank] = useState<BankItem | null>(null)
   const [expandedDiscoveryId, setExpandedDiscoveryId] = useState<string | null>(null)
@@ -40,9 +43,19 @@ export function RadarTab({
   const refreshInfo = useMemo(() => getNextRefreshInfo(), [])
   const signals = data.signals || []
 
+  const activeSignals = useMemo(
+    () => signals.filter((s) => !userState.doneSignals.includes(s.id)),
+    [signals, userState.doneSignals]
+  )
+
+  const doneSignalItems = useMemo(
+    () => signals.filter((s) => userState.doneSignals.includes(s.id)),
+    [signals, userState.doneSignals]
+  )
+
   const greenSignals = useMemo(
-    () => signals.filter((s) => s.light === 'green'),
-    [signals]
+    () => activeSignals.filter((s) => s.light === 'green'),
+    [activeSignals]
   )
 
   const greenNetSum = useMemo(() => {
@@ -65,8 +78,8 @@ export function RadarTab({
   const treeStage = useMemo(() => getTreeStageInfo(totalHarvested), [totalHarvested])
 
   const shownSignals = useMemo(
-    () => (filterMode === 'green' ? greenSignals : signals),
-    [filterMode, greenSignals, signals]
+    () => (filterMode === 'green' ? greenSignals : activeSignals),
+    [filterMode, greenSignals, activeSignals]
   )
 
   const checkedBankCount = useMemo(
@@ -225,7 +238,7 @@ export function RadarTab({
           onValueChange={(v) => setFilterMode(v as 'all' | 'green')}
           highlightClassName="bg-dock-active"
           options={[
-            { value: 'all', label: `全部 (${signals.length})` },
+            { value: 'all', label: `全部 (${activeSignals.length})` },
             { value: 'green', label: `只看绿灯 (${greenSignals.length})` },
           ]}
         />
@@ -234,9 +247,15 @@ export function RadarTab({
       {/* 4. 信号卡列表（混合色调 Bento 分层） */}
       {shownSignals.length === 0 ? (
         <div className="frosted-specular-card rounded-3xl border border-line p-5 text-center">
-          <p className="text-sm font-bold text-ink">当前暂无绿灯信号</p>
+          <p className="text-sm font-bold text-ink">
+            {filterMode === 'green'
+              ? '当前绿灯机会已全部确认完毕'
+              : '今日作战卡已全部确认并记入台账'}
+          </p>
           <p className="mt-1 text-xs text-ink-muted">
-            点击「全部」可查看黄灯现金停泊工具与红灯暂停申购提示。
+            {doneSignalItems.length > 0
+              ? '已完成卡片已自动隐藏，可在下方随时点开恢复显示。'
+              : '点击「全部」可查看黄灯现金停泊工具与红灯暂停申购提示。'}
           </p>
         </div>
       ) : filterMode === 'green' ? (
@@ -245,7 +264,7 @@ export function RadarTab({
             <SignalCard
               key={sig.id}
               signal={sig}
-              isDone={userState.doneSignals.includes(sig.id)}
+              isDone={false}
               onSelect={setSelectedSignal}
             />
           ))}
@@ -266,7 +285,7 @@ export function RadarTab({
                   <SignalCard
                     key={sig.id}
                     signal={sig}
-                    isDone={userState.doneSignals.includes(sig.id)}
+                    isDone={false}
                     onSelect={setSelectedSignal}
                   />
                 ))}
@@ -276,11 +295,61 @@ export function RadarTab({
         </div>
       )}
 
+      {/* 已确认并自动隐藏的作战卡（支持随时恢复显示） */}
+      {doneSignalItems.length > 0 && (
+        <div className="frosted-specular-card rounded-2xl border border-line px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-xs font-extrabold text-ink-secondary">
+              <Check className="size-3.5 shrink-0 text-emerald-ink" aria-hidden />
+              <span>已完成并隐藏 {doneSignalItems.length} 项作战卡</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowDoneSignals((prev) => !prev)}
+              className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-bold text-ink whitespace-nowrap"
+            >
+              <span>{showDoneSignals ? '收起' : '查看'}</span>
+              {showDoneSignals ? (
+                <ChevronUp className="size-3.5" aria-hidden />
+              ) : (
+                <ChevronDown className="size-3.5" aria-hidden />
+              )}
+            </button>
+          </div>
+          {showDoneSignals && (
+            <div className="mt-2.5 space-y-2 border-t border-line pt-2.5">
+              {doneSignalItems.map((sig) => (
+                <div
+                  key={sig.id}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-surface-subtle px-3 py-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSignal(sig)}
+                    className="min-w-0 truncate text-left text-xs font-bold text-ink hover:underline"
+                  >
+                    {sig.title}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onUndoSignal(sig.id)}
+                    className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-bold text-emerald-ink whitespace-nowrap"
+                  >
+                    <RotateCcw className="size-3" aria-hidden />
+                    <span>恢复显示</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 不知道去哪开户的直达按钮 */}
       {brokers.length > 0 && (
         <div
           onClick={() => {
-            const newcomer = signals.find((s) => s.category === '券商新客')
+            const newcomer = signals.find((s) => s.category === '券商新客') || signals[0]
             if (newcomer) setSelectedSignal(newcomer)
           }}
           className="frosted-specular-card flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-emerald-ink/25 px-3.5 py-2.5 text-left transition-transform active:scale-[0.99]"
@@ -289,10 +358,10 @@ export function RadarTab({
             <Building2 className="size-4.5 shrink-0 text-emerald-ink" aria-hidden />
             <div className="min-w-0">
               <div className="text-xs font-black text-emerald-ink">
-                不知道去哪家券商开户？查看 5 家实名推荐与官方热线
+                查看你的 3 户接力专属方案与官方热线
               </div>
               <div className="mt-0.5 truncate text-xs text-ink-secondary">
-                华泰/银河/华宝/国金/招商 · 先核实当期真实活动再开，绝不浪费名额
+                中金财富/华泰/银河 · 已按你的3万元定制3户黄金接力路线
               </div>
             </div>
           </div>
@@ -300,7 +369,7 @@ export function RadarTab({
             type="button"
             onClick={(e) => {
               e.stopPropagation()
-              const newcomer = signals.find((s) => s.category === '券商新客')
+              const newcomer = signals.find((s) => s.category === '券商新客') || signals[0]
               if (newcomer) setSelectedSignal(newcomer)
             }}
             className="bento-cta-go shrink-0 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap"

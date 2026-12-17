@@ -109,6 +109,17 @@ export default function App() {
     [updateState]
   )
 
+  const handleUndoSignal = useCallback(
+    (signalId: string) => {
+      updateState((prev) => ({
+        ...prev,
+        doneSignals: prev.doneSignals.filter((id) => id !== signalId),
+      }))
+      toast.info('已恢复显示该作战卡')
+    },
+    [updateState]
+  )
+
   const handleMarkLessonLearned = useCallback(
     (lessonId: Signal['analogy_id'], xp: number) => {
       updateState((prev) => {
@@ -315,6 +326,7 @@ export default function App() {
               brokers={data.recommended_brokers || []}
               userState={userState}
               onConfirmSignal={handleConfirmSignal}
+              onUndoSignal={handleUndoSignal}
               onUpdateBankStatus={handleUpdateBankStatus}
               onRefreshNow={async () => {
                 await fetchDailyData()
