@@ -1,7 +1,7 @@
 module.exports = {
   "meta": {
     "app_name": "拾金闯关",
-    "updated_at": "2026-12-17 11:55:41",
+    "updated_at": "2026-12-17 12:50:26",
     "updated_date": "2026-12-17",
     "weekday_cn": "星期四",
     "edition": "早报 · 08:00 班次",
@@ -516,9 +516,7 @@ module.exports = {
       "turnover_wan": 1835.3,
       "net_per_1k": 125.95,
       "light": "red",
-      "reason": "当前暂停申购，看得到吃不到",
-      "limit_note": "交易状态：暂停申购 （单日累计购买上限10元） 开放赎回",
-      "daily_limit_yuan": 10
+      "reason": "当前暂停申购，看得到吃不到"
     },
     {
       "code": "161128",
@@ -533,9 +531,7 @@ module.exports = {
       "turnover_wan": 6783.4,
       "net_per_1k": 121.75,
       "light": "red",
-      "reason": "当前暂停申购，看得到吃不到",
-      "limit_note": "交易状态：暂停申购 （单日累计购买上限10元） 开放赎回",
-      "daily_limit_yuan": 10
+      "reason": "当前暂停申购，看得到吃不到"
     },
     {
       "code": "161226",
@@ -550,9 +546,7 @@ module.exports = {
       "turnover_wan": 2486.3,
       "net_per_1k": 116.15,
       "light": "red",
-      "reason": "当前暂停申购，看得到吃不到",
-      "limit_note": "交易状态：暂停申购 （单日累计购买上限100元） 开放赎回",
-      "daily_limit_yuan": 100
+      "reason": "当前暂停申购，看得到吃不到"
     },
     {
       "code": "161125",
@@ -1613,7 +1607,7 @@ module.exports = {
     }
   ],
   "discovery_feed": {
-    "updated_at": "2026-12-17 11:56:19",
+    "updated_at": "2026-12-17 12:51:30",
     "shift_label": "早班全网奇遇",
     "explored_angles": [
       "同业存单与短债息差扫描",
@@ -1665,7 +1659,7 @@ module.exports = {
   "crawl4ai_intel": {
     "enabled": true,
     "engine": "crawl4ai 0.9.6",
-    "updated_at": "2026-12-17 11:56:19",
+    "updated_at": "2026-12-17 12:51:30",
     "sources_checked": 7,
     "treasury_notices": [
       {
@@ -1684,28 +1678,6 @@ module.exports = {
         "url": "https://bond.eastmoney.com/"
       }
     ],
-    "lof_notices": [
-      {
-        "code": "161130",
-        "name": "纳斯达克100LOF",
-        "notice": "交易状态：暂停申购 （单日累计购买上限10元） 开放赎回",
-        "limit_yuan": 10,
-        "url": "https://fundf10.eastmoney.com/jjgg_161130.html"
-      },
-      {
-        "code": "161128",
-        "name": "标普信息科技LOF",
-        "notice": "交易状态：暂停申购 （单日累计购买上限10元） 开放赎回",
-        "limit_yuan": 10,
-        "url": "https://fundf10.eastmoney.com/jjgg_161128.html"
-      },
-      {
-        "code": "161226",
-        "name": "国投白银LOF",
-        "notice": "交易状态：暂停申购 （单日累计购买上限100元） 开放赎回",
-        "limit_yuan": 100,
-        "url": "https://fundf10.eastmoney.com/jjgg_161226.html"
-      }
-    ]
+    "lof_notices": []
   }
 }
