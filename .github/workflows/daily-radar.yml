@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   daily-radar:
@@ -91,3 +93,41 @@ jobs:
           else
             echo "未配置 EDGEONE_PAGES_API_TOKEN（若已在 EdgeOne 控制台绑定 GitHub 仓库则会自动触发重新发布）。"
           fi
+
+  build-pages:
+    needs: daily-radar
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取含最新数据的 main 分支
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "app/package-lock.json"
+
+      - name: 构建最新静态站点
+        working-directory: app
+        run: |
+          npm ci --silent
+          npm run build
+
+      - name: 上传 Pages 构建产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy-pages:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build-pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: 自动发布最新数据到永久 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
