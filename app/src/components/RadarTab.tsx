@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Building2, Check, Clock, Copy, HelpCircle, Landmark, RefreshCw, X } from 'lucide-react'
+import { Building2, Check, Clock, Compass, Copy, ExternalLink, HelpCircle, Landmark, RefreshCw, Shuffle, X } from 'lucide-react'
 import { SignalCard } from '@/components/SignalCard'
 import { SignalSheet } from '@/components/SignalSheet'
 import { TacticalArcDial } from '@/components/TacticalArcDial'
@@ -33,6 +33,8 @@ export function RadarTab({
   const [filterMode, setFilterMode] = useState<'all' | 'green'>('all')
   const [selectedSignal, setSelectedSignal] = useState<Signal | null>(null)
   const [selectedBank, setSelectedBank] = useState<BankItem | null>(null)
+  const [expandedDiscoveryId, setExpandedDiscoveryId] = useState<string | null>(null)
+  const [discoverySeed, setDiscoverySeed] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
 
   const refreshInfo = useMemo(() => getNextRefreshInfo(), [])
@@ -74,6 +76,13 @@ export function RadarTab({
       ).length,
     [data.user_banks, userState.bankStatuses]
   )
+
+  const discoveryItems = useMemo(() => {
+    const raw = data.discovery_feed?.items || []
+    if (raw.length <= 1 || discoverySeed === 0) return raw
+    const offset = discoverySeed % raw.length
+    return [...raw.slice(offset), ...raw.slice(0, offset)]
+  }, [data.discovery_feed, discoverySeed])
 
   const handleRefresh = async () => {
     setRefreshing(true)
@@ -299,6 +308,103 @@ export function RadarTab({
             查看攻略
           </button>
         </div>
+      )}
+
+      {/* 4.5 每日全网随机奇遇 · 超出常规渠道的低风险新机会 */}
+      {data.discovery_feed && discoveryItems.length > 0 && (
+        <section className="space-y-2.5 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-1.5 text-base font-black text-ink">
+                <Compass className="size-4 text-emerald-ink" aria-hidden />
+                <span>全网随机奇遇 · 新机会雷达</span>
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                {data.discovery_feed.shift_label}已随机巡检：{(data.discovery_feed.explored_angles || []).join(' · ')}
+              </p>
+            </div>
+            {discoveryItems.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setDiscoverySeed((n) => n + 1)}
+                className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-extrabold text-ink whitespace-nowrap active:scale-95"
+              >
+                <Shuffle className="size-3 text-emerald-ink" aria-hidden />
+                <span>换条看</span>
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            {discoveryItems.map((item) => {
+              const isExpanded = expandedDiscoveryId === item.id
+              return (
+                <article
+                  key={item.id}
+                  className="frosted-specular-card rounded-[22px] border border-line p-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-extrabold text-emerald-ink whitespace-nowrap">
+                        {item.angle}
+                      </span>
+                      <span className="rounded-full bg-amber-tint px-2 py-0.5 text-xs font-bold text-amber-ink whitespace-nowrap">
+                        {item.risk_tag}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-ink-muted tabular-nums">
+                      {item.capital_fit}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2 text-sm font-black text-ink">{item.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                    <TermText text={item.action_summary} />
+                  </p>
+
+                  {isExpanded && (
+                    <div className="mt-2.5 space-y-2 border-t border-line pt-2.5 text-xs">
+                      <div className="rounded-xl bg-surface-subtle p-2.5 leading-relaxed text-ink">
+                        <strong className="text-emerald-ink">怎么操作：</strong>
+                        <TermText text={item.how_to} />
+                      </div>
+                      <div className="rounded-xl bg-amber-tint p-2.5 leading-relaxed text-amber-ink">
+                        <strong>风控红线：</strong>
+                        <span>{item.caution}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-bold text-emerald-ink tabular-nums">
+                      {item.benefit_hint}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {item.source_url && item.source_url.startsWith('http') && (
+                        <a
+                          href={item.source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-bold text-ink-secondary whitespace-nowrap"
+                        >
+                          <ExternalLink className="size-3" aria-hidden />
+                          <span>出处核实</span>
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setExpandedDiscoveryId(isExpanded ? null : item.id)}
+                        className="bento-cta-go inline-flex min-h-[28px] items-center rounded-full px-2.5 text-xs font-extrabold whitespace-nowrap"
+                      >
+                        {isExpanded ? '收起攻略' : '看操作'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        </section>
       )}
 
       {/* 5. 8 家银行卡紧凑 Bento 网格 */}

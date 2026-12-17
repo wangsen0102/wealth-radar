@@ -248,10 +248,32 @@ export interface Crawl4AiIntel {
   lof_notices: Array<{ code: string; name: string; notice: string; limit_yuan: number | null; url: string }>
 }
 
+export interface DiscoveryItem {
+  id: string
+  angle: string
+  title: string
+  risk_tag: string
+  capital_fit: string
+  benefit_hint: string
+  action_summary: string
+  how_to: string
+  caution: string
+  source_name: string
+  source_url: string
+}
+
+export interface DiscoveryFeed {
+  updated_at: string
+  shift_label: string
+  explored_angles: string[]
+  items: DiscoveryItem[]
+}
+
 export interface DailyData {
   meta: DailyMeta
   hero_verdict: string
   crawl4ai_intel?: Crawl4AiIntel
+  discovery_feed?: DiscoveryFeed
   signals: Signal[]
   lof_arbitrage: LofItem[]
   cash_etfs: CashEtf[]
