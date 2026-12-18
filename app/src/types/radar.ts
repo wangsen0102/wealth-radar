@@ -269,10 +269,55 @@ export interface DiscoveryFeed {
   items: DiscoveryItem[]
 }
 
+export type WoolGroup = 'fintech' | 'bank' | 'pay_wool' | 'profit_scout'
+
+export interface HourlyWoolItem {
+  id: string
+  group: WoolGroup
+  platform: string
+  title: string
+  risk_level: string
+  capital_need: string
+  est_reward: string
+  action_summary: string
+  how_to: string
+  copy_keyword: string
+  caution: string
+  freshness: string
+  source_name: string
+  source_url: string
+  crawled_at: string
+}
+
+export interface HourlyWoolPool {
+  updated_at: string
+  rotation_mode: string
+  total_items: number
+  groups: Array<{ id: 'all' | WoolGroup; label: string }>
+  items: HourlyWoolItem[]
+}
+
+export interface AiAdvisorNote {
+  headline: string
+  actions: string[]
+  avoid: string
+  pure_profit_idea?: string
+}
+
+export interface CrawlAudit {
+  crawled_at: string
+  pool_total: number
+  filtered_noise_count: number
+  pages_sampled: Array<{ url: string; chars: number; title: string }>
+}
+
 export interface DailyData {
   meta: DailyMeta
   hero_verdict: string
+  ai_advisor_note?: AiAdvisorNote | null
   crawl4ai_intel?: Crawl4AiIntel
+  crawl_audit?: CrawlAudit
+  hourly_wool_pool?: HourlyWoolPool
   discovery_feed?: DiscoveryFeed
   signals: Signal[]
   lof_arbitrage: LofItem[]
@@ -283,6 +328,7 @@ export interface DailyData {
   funds: FundItem[]
   convertible_bonds: CBondItem[]
   user_banks: BankItem[]
+  digital_platforms?: BankItem[]
   recommended_brokers?: BrokerGuide[]
   compounding: {
     core_answer: string
@@ -307,7 +353,9 @@ export interface UserLocalState {
   xp: number
   learnedLessons: string[]
   doneSignals: string[]
+  dismissedWoolIds: string[]
   bankStatuses: Record<string, 'todo' | 'enrolled' | 'done'>
+  platformStatuses: Record<string, 'todo' | 'enrolled' | 'done'>
   bankStatusMonth: string
   ledger: LedgerEntry[]
   autoBackupEnabled: boolean

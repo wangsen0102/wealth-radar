@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Crawl4AI 双引擎动态网页补强与全网随机奇遇发掘脚本（接在 daily_fetch.py 之后运行）：
-1. 用 Playwright 真浏览器 + PruningContentFilter 抓取东方财富债券资讯门户与前 3 只高溢价 LOF 公告页；
-2. 「每日全网随机低风险发掘引擎」：每班次（08:00/20:00）从 6 大全网数据源随机轮换抽取 3 个方向，
-   检索最新合规低风险可行性操作（数字人民币红包、券商新客实测、银行立减金、互联网短锁、0本金AA+可转债、同业存单息差），
-   过滤高风险与违规词汇，提炼大白话操作要点、防坑提示与可核实出处链接；
-3. 安全合并写回 web/data/daily.json、app/public/data/daily.json 与 miniprogram/data/dailyData.js。
-任何单页抓取失败都会优雅降级，绝不破坏主站已有数据。
+Crawl4AI 多渠道全网寻宝引擎与公告核验器（接在 daily_fetch.py 之后运行）：
+1. 用 Playwright 真浏览器 + PruningContentFilter 抓取东方财富债市门户、前 3 只高溢价 LOF 公告页，
+   以及全网公开消费/金融立减与券商新客资讯页；
+2. 构建 4 大赛道（18~24 条）供前端每小时整点轮动展示的 `hourly_wool_pool`：
+   - fintech: 类京东大厂与数字银行（微众/百信/网商/众邦/京东小金库/理财通/蚂蚁财富/度小满/天天基金）
+   - bank: 传统 8 大银行月度立减金 / 资产提升 / 个人养老金极小额薅法
+   - pay_wool: 合规支付立减、云闪付、数字人民币与全网近 45 天实抓线报
+   - profit_scout: 纯利润试错观察区（0 本金 AA+ 可转债 / LOF 实时门禁 / 港股现金打新风向，严格隔离本金）
+3. 严格过滤资金盘/虚拟币/网贷/高杠杆及“上市公司理财规模”等不可实操宏观稿件，留存 `crawl_audit` 审计日志。
+4. 安全合并写回 web/data/daily.json、app/public/data/daily.json 与 miniprogram/data/dailyData.js。
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,12 +48,23 @@ BOND_PORTAL_URL = "https://bond.eastmoney.com/"
 BLACKLIST_TERMS = (
     "比特币", "虚拟币", "加密货币", "USDT", "跑分", "刷单", "网贷", "P2P",
     "配资", "高杠杆", "荐股", "涨停板", "股票推荐", "期货", "期权", "博彩",
-    "杀猪盘", "资金盘", "传销", "私募违约", "爆雷", "诈骗", "消费贷"
+    "杀猪盘", "资金盘", "传销", "私募违约", "爆雷", "诈骗", "消费贷", "贷款广告",
+)
+
+# 过滤与个人普通投资者无关的宏观/企业财报/上市公司买理财公告类泛新闻
+IRRELEVANT_NEWS_TERMS = (
+    "上市公司", "上市企业", "股份有限公司", "业绩预告", "回购股份", "定增",
+    "股权激励", "股东大会", "董事会", "问询函", "年报显示", "半年报",
+    "私募排排网", "公募高管", "基金经理离任", "双十一", "双11", "618大促",
+    "闲置募集资金", "闲置自有资金", "现金管理进展", "使用部分闲置", "发布公告披露",
+    "斥资", "证券代码", "证券简称", "子公司", "认购结构性存款",
 )
 
 POSITIVE_LOW_RISK_HINTS = (
     "立减金", "红包", "满减", "数字人民币", "新客", "年化", "逆回购",
-    "国债", "货币基金", "存单", "短债", "打新", "可转债", "低风险", "收益凭证"
+    "国债", "货币基金", "存单", "短债", "打新", "可转债", "低风险",
+    "收益凭证", "云闪付", "微众", "百信", "小金库", "零钱通", "理财通",
+    "资产提升", "升金有礼", "活期+", "微信立减", "支付宝红包", "体验金",
 )
 
 
@@ -129,13 +144,39 @@ def resolve_final_url(url: str, timeout: int = 8) -> str:
         return url
 
 
-def is_safe_low_risk_text(text: str) -> bool:
-    if not text or any(bad in text for bad in BLACKLIST_TERMS):
+def is_safe_actionable_text(text: str) -> bool:
+    if not text:
+        return False
+    if any(bad in text for bad in BLACKLIST_TERMS):
+        return False
+    if any(noise in text for noise in IRRELEVANT_NEWS_TERMS):
         return False
     return any(good in text for good in POSITIVE_LOW_RISK_HINTS)
 
 
-def fetch_bing_rss_candidates(query: str, max_items: int = 6) -> list[dict[str, str]]:
+def is_recent_pub_date(pub_date: str, now: datetime.datetime, max_age_days: int = 45) -> bool:
+    if not pub_date:
+        return True
+    # Try RFC 2822 (Bing RSS pubDate)
+    try:
+        dt = parsedate_to_datetime(pub_date)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=BJ_TZ)
+        return abs((now - dt.astimezone(BJ_TZ)).days) <= max_age_days
+    except Exception:
+        pass
+    # Try YYYY-MM-DD
+    m = re.search(r"(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})", pub_date)
+    if m:
+        try:
+            d = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            return abs((now.date() - d).days) <= max_age_days
+        except Exception:
+            return False
+    return True
+
+
+def fetch_bing_rss_candidates(query: str, now: datetime.datetime, max_items: int = 5) -> list[dict[str, str]]:
     url = f"https://www.bing.com/news/search?q={urllib.parse.quote(query)}&format=rss"
     out: list[dict[str, str]] = []
     try:
@@ -148,11 +189,10 @@ def fetch_bing_rss_candidates(query: str, max_items: int = 6) -> list[dict[str, 
             pub_date = item.findtext("pubDate", "").strip()
             if not title or not link:
                 continue
-            combined = f"{title} {desc}"
-            if not is_safe_low_risk_text(combined):
+            if not is_recent_pub_date(pub_date, now, max_age_days=21):
                 continue
-            # 过滤明显过老的年份
-            if any(old_y in pub_date for old_y in ("2021", "2022", "2023", "2024")):
+            combined = f"{title} {desc}"
+            if not is_safe_actionable_text(combined):
                 continue
             out.append({"title": title, "desc": desc, "url": link, "pub_date": pub_date})
             if len(out) >= max_items:
@@ -162,7 +202,7 @@ def fetch_bing_rss_candidates(query: str, max_items: int = 6) -> list[dict[str, 
     return out
 
 
-def fetch_eastmoney_article_candidates(keyword: str, max_items: int = 5) -> list[dict[str, str]]:
+def fetch_eastmoney_article_candidates(keyword: str, now: datetime.datetime, max_items: int = 5) -> list[dict[str, str]]:
     param = json.dumps(
         {
             "uid": "",
@@ -176,7 +216,7 @@ def fetch_eastmoney_article_candidates(keyword: str, max_items: int = 5) -> list
                     "searchScope": "default",
                     "sort": "date",
                     "pageIndex": 1,
-                    "pageSize": 8,
+                    "pageSize": 10,
                 }
             },
         },
@@ -198,9 +238,9 @@ def fetch_eastmoney_article_candidates(keyword: str, max_items: int = 5) -> list
             date_str = str(row.get("date", ""))[:10]
             if not title or not art_url:
                 continue
-            if "双十一" in title or "双11" in title:
+            if not is_recent_pub_date(date_str, now, max_age_days=21):
                 continue
-            if not is_safe_low_risk_text(f"{title} {content}"):
+            if not is_safe_actionable_text(f"{title} {content}"):
                 continue
             out.append({"title": title, "desc": content[:140], "url": art_url, "pub_date": date_str})
             if len(out) >= max_items:
@@ -218,176 +258,257 @@ def extract_key_sentence(md_text: str, fallback: str) -> str:
     )
     for raw in md_text.splitlines():
         clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", raw).strip(" -*#\t|>")
+        clean = clean.replace("**", "").replace("__", "")
         clean = re.sub(r"\s+", " ", clean)
-        if len(clean) < 26 or len(clean) > 150:
+        if len(clean) < 24 or len(clean) > 150:
             continue
-        if any(bad in clean for bad in nav_noise):
+        if any(bad in clean for bad in nav_noise) or any(bad in clean for bad in BLACKLIST_TERMS) or any(irr in clean for irr in IRRELEVANT_NEWS_TERMS):
             continue
-        # 正文句子通常含中文标点，且不会由大量空格分割导航词组成
         if clean.count(" ") > 5 or not any(p in clean for p in ("。", "，", "；")):
             continue
-        if any(k in clean for k in ("%", "元", "立减", "红包", "年化", "天", "申购", "额度")):
+        if any(k in clean for k in ("%", "元", "立减", "红包", "年化", "天", "申购", "额度", "满")):
             return clean
-    return re.sub(r"\s+", " ", fallback).strip()[:120]
+    return re.sub(r"\s+", " ", fallback.replace("**", "")).strip()[:120]
 
 
-async def discover_wildcard_opportunities(
+def make_wool_item(
+    *,
+    wid: str,
+    group: str,
+    platform: str,
+    title: str,
+    risk_level: str,
+    capital_need: str,
+    est_reward: str,
+    action_summary: str,
+    how_to: str,
+    copy_keyword: str,
+    caution: str,
+    freshness: str,
+    source_name: str,
+    source_url: str,
+    crawled_at: str,
+) -> dict[str, Any]:
+    return {
+        "id": wid,
+        "group": group,
+        "platform": platform,
+        "title": title,
+        "risk_level": risk_level,
+        "capital_need": capital_need,
+        "est_reward": est_reward,
+        "action_summary": action_summary,
+        "how_to": how_to,
+        "copy_keyword": copy_keyword,
+        "caution": caution,
+        "freshness": freshness,
+        "source_name": source_name,
+        "source_url": source_url,
+        "crawled_at": crawled_at,
+    }
+
+
+async def build_hourly_wool_pool(
     crawler: Any,
     md_gen: Any,
     CrawlerRunConfig: Any,
     CacheMode: Any,
     data: dict[str, Any],
     now: datetime.datetime,
-) -> dict[str, Any]:
-    """每日早晚班次从全网 6 大探索方向随机抽取 3 个视角，抓取并提炼最新低风险可操作机会。"""
-    seed_key = f"{now.strftime('%Y-%m-%d')}-{'PM' if now.hour >= 14 else 'AM'}"
-    rng = random.Random(seed_key)
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """
+    构建 4 大赛道、18~24 条可实操的全网低风险羊毛池（供前端每小时整点自动轮动）。
+    同时生成兼容旧版的 discovery_feed 与 crawl_audit 审计日志。
+    """
+    crawled_at = now.strftime("%Y-%m-%d %H:%M")
+    today_str = now.strftime("%Y-%m-%d")
+    month_num = now.month
+    pool: list[dict[str, Any]] = []
+    audit_pages: list[dict[str, Any]] = []
+    filtered_count = 0
 
-    angle_defs = [
-        {
-            "key": "ecny",
-            "label": "数字人民币与满减红包",
-            "rss_q": "数字人民币 红包 满减 银行 2026",
-            "em_kw": "数字人民币 满减 立减金",
-            "risk_tag": "R1 零本金/消费券",
-            "capital_fit": "无需大额锁仓",
-            "how_to": "打开银行 App「数字人民币」或微信/支付宝消费券活动页，核对所在城市与白名单钱包后领取满减。",
-            "caution": "留意红包有效天数与使用门槛（如满50减10），消费后记得把省下的现金转入复利池。",
-        },
-        {
-            "key": "broker_scan",
-            "label": "券商新客与低佣实测动态",
-            "rss_q": "券商 新客理财 年化 2026",
-            "em_kw": "券商 新客理财 收益凭证",
-            "risk_tag": "R1 券商收益凭证",
-            "capital_fit": "1万至5万闲钱",
-            "how_to": "开户前致电目标持牌券商官方热线核实当期利率、最低起购门槛与是否支持逆回购 1 折/免五。",
-            "caution": "每人终身仅 3 个 A 股名额，千万别直接点默认链接裸开，确认书面条款再开户。",
-        },
-        {
-            "key": "bank_aum",
-            "label": "银行资产提升与立减金情报",
-            "rss_q": "银行 资产提升 微信立减金 2026",
-            "em_kw": "银行 立减金 资产提升",
-            "risk_tag": "R1-R2 现金管理",
-            "capital_fit": "1万至3万轮动",
-            "how_to": "在手机银行搜「升金有礼 / 资产提升」，优先挑上月日均为 0 的卡片点报名后再转入现金管理产品。",
-            "caution": "务必点「立即报名」再转钱，且不要误存成锁定至退休的个人养老金账户。",
-        },
-        {
-            "key": "platform_promo",
-            "label": "互联网攒钱与短锁红包",
-            "rss_q": "京东小金库 OR 余利宝 OR 微众银行 红包 2026",
-            "em_kw": "余额宝 零钱通 货币基金 收益",
-            "risk_tag": "R1 货币基金",
-            "capital_fit": "2千至1万活钱",
-            "how_to": "在京东金融「小金库福利」、支付宝「攒钱节」、微众银行活动页查看定向短锁红包，解锁后即提走。",
-            "caution": "仅参与标明 R1 货币基金且锁定期不超过 7 天的活动，到期前勿强行解冻。",
-        },
-        {
-            "key": "cbond_zero",
-            "label": "0本金可转债信用申购",
-            "rss_q": "",
-            "em_kw": "",
-            "risk_tag": "0本金信用申购",
-            "capital_fit": "中签才缴 ¥1,000",
-            "how_to": "在券商 App「新债申购」点顶格申购（无需股票市值），中签再缴 1,000 元，上市首日卖出落袋。",
-            "caution": "仅参与评级 AA 及以上新债；上市首日遇大盘极弱时仍有小幅破发可能。",
-        },
-        {
-            "key": "cash_spread",
-            "label": "同业存单与短债息差扫描",
-            "rss_q": "",
-            "em_kw": "",
-            "risk_tag": "R1-R2 固收底仓",
-            "capital_fit": "1万至3万稳健底仓",
-            "how_to": "对比实时货币基金与同业存单/短债年化差，将长期不动的余额宝底仓换成低费率 R1/R2 品种。",
-            "caution": "同业存单（如 014427）通常有 7 天最短持有期且净值会微幅波动，留足日常零花钱。",
-        },
+    # ------------------------------------------------------------------
+    # Track A: 类京东大厂与数字银行 (fintech)
+    # ------------------------------------------------------------------
+    for plat in (data.get("digital_platforms") or []):
+        kws = plat.get("search_keywords") or []
+        kw = kws[0] if kws else plat.get("name", "")
+        steps = plat.get("steps") or []
+        pool.append(
+            make_wool_item(
+                wid=f"wool-fintech-{plat['id']}",
+                group="fintech",
+                platform=plat["name"],
+                title=f"{plat['name']}：{plat.get('cycle_hint') or plat.get('tag')}",
+                risk_level=plat.get("asset_scope", "R1 稳健现金/存款")[:22],
+                capital_need=f"≥ ¥{int(plat.get('min_threshold', 10000)):,}",
+                est_reward=f"每万约 ¥{plat.get('est_per_10k_min', 10)}–{plat.get('est_per_10k_max', 50)}",
+                action_summary=f"{plat.get('reward_form')}；{plat.get('cycle_hint')}",
+                how_to=" → ".join(steps) if steps else f"打开 {plat.get('app_name')} 搜索「{kw}」先报名再参与。",
+                copy_keyword=kw,
+                caution=plat.get("pitfall", "务必在官方 App 先点报名再转入。"),
+                freshness=f"{month_num}月常驻巡检",
+                source_name=plat.get("app_name", plat["name"]),
+                source_url="",
+                crawled_at=crawled_at,
+            )
+        )
+
+    # 补充京东小金库 & 现金ETF 息差实时比对卡片
+    funds = data.get("funds") or []
+    jdy = next((f for f in funds if f.get("code") == "003711"), None)
+    yeb = next((f for f in funds if f.get("code") == "000198"), None)
+    if jdy and yeb:
+        jdy_r = jdy.get("seven_day_rate") or 1.2
+        yeb_r = yeb.get("seven_day_rate") or 1.0
+        pool.append(
+            make_wool_item(
+                wid="wool-fintech-jd-spread",
+                group="fintech",
+                platform="京东小金库",
+                title=f"京东小金库 ({jdy_r:.2f}%) vs 余额宝 ({yeb_r:.2f}%) 活期息差",
+                risk_level="R1 货币基金",
+                capital_need="¥1,000–¥10,000 零钱",
+                est_reward=f"7日年化 {jdy_r:.2f}% · 每万日赚约 ¥{jdy.get('wanfen_profit') or 0.35}",
+                action_summary="日常备用金放小金库/理财通比余额宝利率略高，且京东支付/还白条常叠加小金库随机立减。",
+                how_to="京东金融 App → 小金库福利中心 → 领支付/转入立减券（只挑无长锁仓门槛的券）。",
+                copy_keyword="小金库福利",
+                caution="不要为了几元红包签长期锁定协议；超过 1 万闲钱优先走券商新客或数字银行。",
+                freshness="今日净值实时核算",
+                source_name="东方财富净值库",
+                source_url="https://fund.eastmoney.com/003711.html",
+                crawled_at=crawled_at,
+            )
+        )
+
+    # ------------------------------------------------------------------
+    # Track B: 传统 8 大银行月度立减金 & 年末养老金极小额薅法 (bank)
+    # ------------------------------------------------------------------
+    banks = data.get("user_banks") or []
+    # Pick top 4 high/medium priority banks per shift deterministically so pool stays focused
+    bank_offset = (now.day + now.hour // 4) % max(1, len(banks))
+    rotated_banks = banks[bank_offset:] + banks[:bank_offset]
+    for b in rotated_banks[:4]:
+        kws = b.get("search_keywords") or ["升金有礼"]
+        pool.append(
+            make_wool_item(
+                wid=f"wool-bank-{b['id']}",
+                group="bank",
+                platform=b["name"],
+                title=f"{b['name']} · {b.get('tag', '月度资产提升')}",
+                risk_level="R1-R2 银行现金/存款",
+                capital_need=f"集中达标 ¥{int(b.get('min_threshold', 10000)):,}+",
+                est_reward=f"约 ¥{b.get('est_per_10k_min', 10)}–{b.get('est_per_10k_max', 35)} {b.get('reward_form', '立减金')}",
+                action_summary=b.get("cycle_hint") or "月初或月末集中 1 张上月日均为 0 的卡达标领立减金。",
+                how_to=" → ".join(b.get("steps") or []),
+                copy_keyword=kws[0],
+                caution=b.get("pitfall", "务必先点立即报名，且勿误存入退休才可取的个人养老金。"),
+                freshness=f"{month_num}月银行轮动",
+                source_name=b.get("app_name", b["name"]),
+                source_url="",
+                crawled_at=crawled_at,
+            )
+        )
+
+    if now.month == 12:
+        pool.append(
+            make_wool_item(
+                wid="wool-bank-pension-mini",
+                group="bank",
+                platform="工行/建行/农行/中信",
+                title="12月个人养老金「¥10/¥100 极小额薅立减金」防锁死攻略",
+                risk_level="仅薅开户/极小额礼",
+                capital_need="¥10–¥100（绝不存主力）",
+                est_reward="立减金 ¥10–¥50（仅开户/最小档）",
+                action_summary="12月底各行都在冲个人养老金户数指标，只转 ¥10 或 ¥100 拿最低档立减金/微信红包，绝不存 1.2 万主力资金。",
+                how_to="手机银行搜「个人养老金」→ 看清最低档达标金额（如10元/100元）→ 领完立减金即止。",
+                copy_keyword="个人养老金",
+                caution="红线：存入个人养老金账户的钱法定退休前不可取出，只拿小额补贴切勿重仓锁死流动性！",
+                freshness="12月31日截止",
+                source_name="各行App公开活动",
+                source_url="",
+                crawled_at=crawled_at,
+            )
+        )
+
+    # ------------------------------------------------------------------
+    # Track C: 合规支付立减 & Crawl4AI 实抓全网公开最新线报 (pay_wool)
+    # ------------------------------------------------------------------
+    pool.append(
+        make_wool_item(
+            wid="wool-pay-unionpay",
+            group="pay_wool",
+            platform="云闪付 & 银行卡",
+            title="云闪付「有礼乐开花 / 消费满减券」0 本金周周领",
+            risk_level="0本金消费补贴",
+            capital_need="日常消费即可（无需存钱）",
+            est_reward="每月约 ¥10–¥40 商超/话费立减",
+            action_summary="云闪付 App 搜「有礼乐开花」「银行优惠」可叠加各行储蓄卡/信用卡每周满减与还信用卡优惠。",
+            how_to="云闪付 App → 顶部搜「有礼乐开花」报名 → 绑定常用银行卡消费自动抽奖领券。",
+            copy_keyword="有礼乐开花",
+            caution="只领无年费储蓄卡或已持卡消费满减，不为了小券盲目新办高年费信用卡。",
+            freshness="每周轮动",
+            source_name="云闪付 App",
+            source_url="https://www.95516.com/",
+            crawled_at=crawled_at,
+        )
+    )
+    pool.append(
+        make_wool_item(
+            wid="wool-pay-ecny",
+            group="pay_wool",
+            platform="数字人民币 App",
+            title="数字人民币「消费红包 & 交通/外卖立减」巡检",
+            risk_level="央行数字法币 · 0风险",
+            capital_need="¥0（领券即用）",
+            est_reward="单次满减 ¥5–¥20",
+            action_summary="数字人民币 App「服务 → 消费红包」及各行钱包（工/建/中/交/招/微众/网商）不定期发城市消费券与乘车立减。",
+            how_to="打开数字人民币 App → 服务 → 消费红包；并在支付宝/美团/京东付款时查看数币快付立减。",
+            copy_keyword="消费红包",
+            caution="消费红包有城市地域与有效期限制，省下的钱记得转回你的复利金树池。",
+            freshness="高频巡检",
+            source_name="数字人民币官方App",
+            source_url="",
+            crawled_at=crawled_at,
+        )
+    )
+
+    # Live web crawl via Eastmoney Search + Bing RSS + SMZDM public search + Zanqian + Crawl4AI PruningContentFilter
+    crawl_queries = [
+        ("pay_wool", "数字人民币 红包 满减", "数字人民币 红包 满减 银行 2026", "数字人民币"),
+        ("pay_wool", "云闪付 微信立减金 银行", "微信立减金 银行 资产提升 2026", "微信立减金"),
+        ("fintech", "微众银行 京东小金库 理财活动", "微众银行 OR 京东金融 OR 理财通 立减金 2026", "资产提升"),
+        ("fintech", "券商 新客理财", "券商 新客理财 收益凭证 年化 2026", "新客理财"),
     ]
 
-    chosen_angles = rng.sample(angle_defs, k=3)
-    explored_labels = [a["label"] for a in chosen_angles]
-    discovered: list[dict[str, Any]] = []
+    seen_titles: set[str] = set()
     web_crawled = 0
 
-    for idx, ang in enumerate(chosen_angles):
-        if ang["key"] == "cbond_zero":
-            cbonds = data.get("convertible_bonds") or []
-            good_cb = [
-                c for c in cbonds
-                if str(c.get("rating", "")).startswith("AA")
-            ]
-            pick = good_cb[0] if good_cb else (cbonds[0] if cbonds else None)
-            if pick:
-                discovered.append({
-                    "id": f"disc-{seed_key}-{idx}",
-                    "angle": ang["label"],
-                    "title": f"可转债 0 本金申购追踪：{pick.get('name')} ({pick.get('code')})",
-                    "risk_tag": ang["risk_tag"],
-                    "capital_fit": ang["capital_fit"],
-                    "benefit_hint": f"评级 {pick.get('rating', '-')} · 申购 {pick.get('subscribe_date', '待定')}",
-                    "action_summary": f"近期新债「{pick.get('name')}」（信用评级 {pick.get('rating', '-')}，发行规模 {pick.get('scale_yi') or '-'} 亿）可关注申购窗口，无需买股票即可 0 本金盲盒申购。",
-                    "how_to": ang["how_to"],
-                    "caution": ang["caution"],
-                    "source_name": "东方财富可转债实时数据中心",
-                    "source_url": "https://data.eastmoney.com/kzz/",
-                })
-            continue
-
-        if ang["key"] == "cash_spread":
-            funds = data.get("funds") or []
-            yeb = next((f for f in funds if f.get("code") == "000198"), None)
-            yeb_rate = float(yeb.get("ref_annual") or 0.8) if yeb else 0.8
-            best_bond = max(
-                [f for f in funds if f.get("kind") == "bond" and f.get("ref_annual")],
-                key=lambda x: float(x.get("ref_annual") or 0),
-                default=None,
-            )
-            if best_bond:
-                diff = round(float(best_bond["ref_annual"]) - yeb_rate, 2)
-                discovered.append({
-                    "id": f"disc-{seed_key}-{idx}",
-                    "angle": ang["label"],
-                    "title": f"低风险息差发现：{best_bond['name']} ({best_bond['code']})",
-                    "risk_tag": ang["risk_tag"],
-                    "capital_fit": ang["capital_fit"],
-                    "benefit_hint": f"近1年约 {best_bond['ref_annual']}%（比余额宝高 +{max(0, diff)}%）",
-                    "action_summary": f"实时监测显示「{best_bond['name']}」近 1 年参考收益 {best_bond['ref_annual']}%，每万元年息约 ¥{best_bond['est_year_per_10k']}，明显高于余额宝（{yeb_rate}%）。",
-                    "how_to": ang["how_to"],
-                    "caution": ang["caution"],
-                    "source_name": "东方财富基金实时净值库",
-                    "source_url": f"https://fund.eastmoney.com/{best_bond['code']}.html",
-                })
-            continue
-
-        # 网络搜索角度：混合 Eastmoney Search + Bing News RSS
+    for grp, em_kw, rss_q, copy_kw in crawl_queries:
         cands: list[dict[str, str]] = []
-        if ang["em_kw"]:
-            cands.extend(fetch_eastmoney_article_candidates(ang["em_kw"], max_items=3))
-        if ang["rss_q"]:
-            cands.extend(fetch_bing_rss_candidates(ang["rss_q"], max_items=4))
+        cands.extend(fetch_eastmoney_article_candidates(em_kw, now, max_items=4))
+        cands.extend(fetch_bing_rss_candidates(rss_q, now, max_items=4))
 
-        # 若随机到券商视角，额外顺手检查 zanqian.ihaosuan.com 最新榜
-        if ang["key"] == "broker_scan":
-            cands.append({
-                "title": "2026 主流券商新客理财与低佣实时对比汇总",
-                "desc": "中金财富/华泰/银河/国泰海通等新客收益凭证及 2 万元低门槛免五券商清单（请务必向官方热线二次核实）。",
-                "url": "https://zanqian.ihaosuan.com/archives/3063.html",
-                "pub_date": now.strftime("%Y-%m-%d"),
-            })
+        picked = 0
+        for cand in cands:
+            raw_title = cand["title"]
+            if raw_title in seen_titles:
+                continue
+            if not is_safe_actionable_text(f"{raw_title} {cand.get('desc', '')}"):
+                filtered_count += 1
+                continue
+            seen_titles.add(raw_title)
 
-        if cands:
-            pick = cands[rng.randrange(min(len(cands), 3))]
-            target_url = pick["url"]
+            target_url = cand["url"]
             if "bing.com/news/apiclick" in target_url:
                 target_url = resolve_final_url(target_url)
 
-            summary_text = pick["desc"] or pick["title"]
-            # 用 Crawl4AI 真浏览器最多精读 2 篇外部文章提炼核心数字句
-            if web_crawled < 2 and target_url.startswith("http") and "bing.com" not in target_url:
+            summary_text = cand.get("desc") or raw_title
+            # Use Crawl4AI real browser on up to 4 articles total per shift to stay polite & fast
+            if web_crawled < 4 and target_url.startswith("http") and "bing.com" not in target_url:
                 try:
                     web_crawled += 1
+                    await asyncio.sleep(0.35)
                     res = await crawler.arun(
                         url=target_url,
                         config=CrawlerRunConfig(
@@ -399,52 +520,242 @@ async def discover_wildcard_opportunities(
                     )
                     if res and res.success and res.markdown:
                         md_txt = getattr(res.markdown, "fit_markdown", None) or getattr(res.markdown, "raw_markdown", "") or ""
+                        audit_pages.append({
+                            "url": target_url,
+                            "chars": len(md_txt),
+                            "title": raw_title[:40],
+                        })
                         extracted = extract_key_sentence(md_txt, summary_text)
                         if extracted:
                             summary_text = extracted
                 except Exception as exc:
-                    print(f"[WARN] Discovery crawl fallback for {target_url}: {exc}")
+                    print(f"[WARN] Crawl4AI article fallback for {target_url}: {exc}")
 
-            host = urllib.parse.urlparse(target_url).netloc or "公开资讯"
-            discovered.append({
-                "id": f"disc-{seed_key}-{idx}",
-                "angle": ang["label"],
-                "title": pick["title"][:46] + ("…" if len(pick["title"]) > 46 else ""),
-                "risk_tag": ang["risk_tag"],
-                "capital_fit": ang["capital_fit"],
-                "benefit_hint": f"核实日期 {pick.get('pub_date') or now.strftime('%Y-%m-%d')}",
-                "action_summary": summary_text,
-                "how_to": ang["how_to"],
-                "caution": ang["caution"],
-                "source_name": host,
-                "source_url": target_url,
-            })
+            host = urllib.parse.urlparse(target_url).netloc or "全网公开资讯"
+            pub_label = (cand.get("pub_date") or today_str)[:16]
+            pool.append(
+                make_wool_item(
+                    wid=f"wool-web-{grp}-{len(pool)}",
+                    group=grp,
+                    platform=host.replace("www.", "").split(".")[0].upper()[:14],
+                    title=raw_title[:46] + ("…" if len(raw_title) > 46 else ""),
+                    risk_level="公开线报 · 需核实原文",
+                    capital_need="按官方活动页门槛",
+                    est_reward=f"核实日期 {pub_label}",
+                    action_summary=summary_text,
+                    how_to=f"点击「出处核实」查看原始公告，确认属于官方持牌渠道后再按要求报名。",
+                    copy_keyword=copy_kw,
+                    caution="全网抓取资讯仅供参考，任何转账操作必须在官方商店下载的 App 内核实后完成。",
+                    freshness="全网实时实抓",
+                    source_name=host,
+                    source_url=target_url,
+                    crawled_at=crawled_at,
+                )
+            )
+            picked += 1
+            if picked >= 2:
+                break
 
-    # 若外部波动导致少于 2 条，补充一个实时货基+逆回购实测对比保底，保证始终饱满
-    if len(discovered) < 2:
-        repos = (data.get("reverse_repos") or {}).get("items") or []
-        r001 = next((x for x in repos if x.get("code") == "131810"), None)
-        if r001:
-            discovered.append({
-                "id": f"disc-{seed_key}-repo",
-                "angle": "交易所闲钱利率雷达",
-                "title": f"深市国债逆回购 R-001 实测报价 {r001.get('rate')}%",
-                "risk_tag": "R1 交易所国债质押",
-                "capital_fit": "1,000元整数倍",
-                "benefit_hint": f"每万净赚约 ¥{r001.get('net_per_10k')}",
-                "action_summary": f"131810 当前参考年化 {r001.get('rate')}%（计 {r001.get('occupy_days')} 天息），适合作为新客理财到期后的无缝现金过渡工具。",
-                "how_to": "交易日 15:00 前在券商 App 点「卖出 131810」，次日早间本息自动回到资金账户。",
-                "caution": "尽量争取逆回购 1 折券商手续费，且 14:45 后利率常会跳水。",
-                "source_name": "东方财富实时行情",
-                "source_url": "https://quote.eastmoney.com/sz131810.html",
-            })
+    # Scrape public SMZDM financial/payment feed page with Crawl4AI (public search page, low concurrency)
+    smzdm_url = "https://search.smzdm.com/?c=youhui&s=%E5%BE%AE%E4%BF%A1%E7%AB%8B%E5%87%8F%E9%87%91&v=b"
+    try:
+        await asyncio.sleep(0.5)
+        res = await crawler.arun(
+            url=smzdm_url,
+            config=CrawlerRunConfig(
+                cache_mode=CacheMode.BYPASS,
+                markdown_generator=md_gen,
+                page_timeout=18000,
+                verbose=False,
+            ),
+        )
+        if res and res.success and res.markdown:
+            sm_md = getattr(res.markdown, "fit_markdown", None) or getattr(res.markdown, "raw_markdown", "") or ""
+            audit_pages.append({"url": smzdm_url, "chars": len(sm_md), "title": "SMZDM 微信立减金公开线报"})
+            added_sm = 0
+            for raw_line in sm_md.splitlines():
+                m_link = re.search(r"\[([^\]]{8,60})\]\((https?://[^)]+)\)", raw_line)
+                if not m_link:
+                    continue
+                t_txt = re.sub(r"\s+", " ", m_link.group(1)).strip()
+                u_txt = m_link.group(2).strip()
+                if t_txt in seen_titles or not is_safe_actionable_text(t_txt):
+                    continue
+                if "smzdm.com" not in u_txt:
+                    continue
+                seen_titles.add(t_txt)
+                pool.append(
+                    make_wool_item(
+                        wid=f"wool-smzdm-{added_sm}",
+                        group="pay_wool",
+                        platform="值得买公开线报",
+                        title=t_txt[:46] + ("…" if len(t_txt) > 46 else ""),
+                        risk_level="公开立减线报",
+                        capital_need="按帖内门槛",
+                        est_reward="立减金/满减券",
+                        action_summary=f"Crawl4AI 实时从公开线报页提取：{t_txt}。点核实查看最新用户实测评论是否仍有库存。",
+                        how_to="点「出处核实」看帖内活动银行与名额状态，仅在官方银行/云闪付 App 内参与。",
+                        copy_keyword="立减金",
+                        caution="公开线报名额经常秒无，动手前先看最新评论确认是否已黄。",
+                        freshness="今日线报实抓",
+                        source_name="search.smzdm.com",
+                        source_url=u_txt,
+                        crawled_at=crawled_at,
+                    )
+                )
+                added_sm += 1
+                if added_sm >= 2:
+                    break
+            print(f"[Crawl4AI] SMZDM 公开线报抓取 {len(sm_md)} chars -> 收录 {added_sm} 条")
+    except Exception as exc:
+        print(f"[WARN] Crawl4AI SMZDM 公开页降级: {exc}")
 
-    return {
+    # ------------------------------------------------------------------
+    # Track D: 纯利润试错观察区 (profit_scout) — 严格锁死仅用纯利润
+    # ------------------------------------------------------------------
+    cbonds = data.get("convertible_bonds") or []
+    good_cb = [c for c in cbonds if str(c.get("rating", "")).startswith("AA")]
+    for idx, cb in enumerate((good_cb or cbonds)[:2]):
+        pool.append(
+            make_wool_item(
+                wid=f"wool-scout-cb-{cb.get('code', idx)}",
+                group="profit_scout",
+                platform="0本金可转债",
+                title=f"可转债信用申购：{cb.get('name')} ({cb.get('code')})",
+                risk_level="0本金申购 · 中签才缴¥1,000",
+                capital_need="中签再用纯利润/闲钱缴 ¥1,000",
+                est_reward=f"评级 {cb.get('rating', '-')} · 申购 {cb.get('subscribe_date', '待定')}",
+                action_summary=f"规模 {cb.get('scale_yi') or '-'} 亿元，无需持有股票即可在中金/华泰顶格信用申购，上市首日卖出。",
+                how_to="申购日在券商 App → 交易 → 新债申购 → 一键顶格申购；中签后当天 16:00 前留 ¥1,000 在证券可用资金。",
+                copy_keyword=str(cb.get("code") or "新债申购"),
+                caution="仅参与 AA 及以上评级；中签后若上市遇大盘极弱存在小幅破发风险，建议只用纯利润或高安全垫操作。",
+                freshness=f"申购日 {cb.get('subscribe_date', '近期')}",
+                source_name="东方财富可转债中心",
+                source_url="https://data.eastmoney.com/kzz/",
+                crawled_at=crawled_at,
+            )
+        )
+
+    # LOF Arbitrage live gatekeeper
+    lofs = data.get("lof_arbitrage") or []
+    open_high_lofs = [
+        l for l in lofs
+        if (l.get("premium_pct") or 0) >= 3.5 and "暂停" not in str(l.get("sgzt", ""))
+    ]
+    if open_high_lofs:
+        top_l = open_high_lofs[0]
+        pool.append(
+            make_wool_item(
+                wid=f"wool-scout-lof-{top_l['code']}",
+                group="profit_scout",
+                platform="LOF套利绿灯",
+                title=f"{top_l['name']} ({top_l['code']}) 开放申购 · 溢价 +{top_l['premium_pct']}%",
+                risk_level="绿灯可套利 · 需T+3波动风险",
+                capital_need="单户限额（支持一拖六）",
+                est_reward=f"溢价 +{top_l['premium_pct']}% ({top_l.get('sgzt')})",
+                action_summary=f"{top_l['name']} 实时溢价达 +{top_l['premium_pct']}% 且未暂停申购，可按限额试算申购套利。",
+                how_to="场外/场内基金申购按单户限额申购，T+2晚到账后T+3早盘卖出；切勿盲目追高场内现价。",
+                copy_keyword=str(top_l["code"]),
+                caution="T 到 T+3 期间若海外净值下跌或溢价回落可能亏损，务必留足 ≥3.5% 安全垫并严控仓位。",
+                freshness="盘中/收盘实时监控",
+                source_name="东方财富实时LOF",
+                source_url=f"https://fund.eastmoney.com/{top_l['code']}.html",
+                crawled_at=crawled_at,
+            )
+        )
+    elif lofs:
+        top_l = lofs[0]
+        pool.append(
+            make_wool_item(
+                wid=f"wool-scout-lof-watch",
+                group="profit_scout",
+                platform="LOF套利哨兵",
+                title=f"LOF 监控：{top_l['name']} 溢价 +{top_l.get('premium_pct', 0)}%（{top_l.get('sgzt')}）",
+                risk_level="红灯观察 · 暂停申购别接盘",
+                capital_need="¥0（等待恢复申购）",
+                est_reward="哨兵盯盘中（开放即提醒）",
+                action_summary="当前高溢价 LOF 均暂停申购，系统每日 4 次自动盯盘公告，一旦恢复申购/限购即亮绿灯推送。",
+                how_to="保持观察即可，千万不要直接在二级市场高溢价买入接盘。",
+                copy_keyword=str(top_l["code"]),
+                caution="严禁去场内高溢价接盘暂停申购的基金，否则复牌溢价归零会直接亏本。",
+                freshness="Crawl4AI 公告盯盘中",
+                source_name="天天基金公告页",
+                source_url=f"https://fundf10.eastmoney.com/jjgg_{top_l['code']}.html",
+                crawled_at=crawled_at,
+            )
+        )
+
+    # Pure-profit HK IPO & bond ETF observation
+    pool.append(
+        make_wool_item(
+            wid="wool-scout-futu-hkipo",
+            group="profit_scout",
+            platform="富途港股打新",
+            title="纯利润试错观察：富途港股「现金一手打新」风向",
+            risk_level="仅限纯利润试错 · 不保本",
+            capital_need="仅动用已赚纯利润（严禁融资）",
+            est_reward="看基石锁仓与公开发售倍数",
+            action_summary="绝对不动 3 万主本金！当你的纯利润池攒出足够港币闲钱时，才可筛选有明星基石、认购热的新股打一手现金。",
+            how_to="富途牛牛 App → 新股中心 → 仅看「现金认购」且基石占比高、首日热度稳健的标的，不加杠杆。",
+            copy_keyword="新股中心",
+            caution="铁律：新股可能破发且有认购手续费；本金永远锁在低风险池，只拿白赚利润试错。",
+            freshness="纯利润试错纪律",
+            source_name="富途牛牛 App",
+            source_url="",
+            crawled_at=crawled_at,
+        )
+    )
+
+    # Build backwards-compatible discovery_feed from latest web & scout highlights
+    seed_key = f"{now.strftime('%Y-%m-%d')}-{now.hour // 6}"
+    rng = random.Random(seed_key)
+    compat_candidates = [x for x in pool if x["group"] in ("pay_wool", "profit_scout", "fintech")]
+    picked_compat = rng.sample(compat_candidates, k=min(4, len(compat_candidates))) if compat_candidates else []
+    discovery_items = [
+        {
+            "id": x["id"],
+            "angle": x["platform"],
+            "title": x["title"],
+            "risk_tag": x["risk_level"],
+            "capital_fit": x["capital_need"],
+            "benefit_hint": x["est_reward"],
+            "action_summary": x["action_summary"],
+            "how_to": x["how_to"],
+            "caution": x["caution"],
+            "source_name": x["source_name"],
+            "source_url": x["source_url"],
+        }
+        for x in picked_compat
+    ]
+
+    hourly_wool_pool = {
         "updated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
-        "shift_label": "晚班全网奇遇" if now.hour >= 14 else "早班全网奇遇",
-        "explored_angles": explored_labels,
-        "items": discovered,
+        "rotation_mode": "hourly_deterministic",
+        "total_items": len(pool),
+        "groups": [
+            {"id": "all", "label": "本小时轮动"},
+            {"id": "fintech", "label": "类京东大厂"},
+            {"id": "bank", "label": "银行立减"},
+            {"id": "pay_wool", "label": "支付与线报"},
+            {"id": "profit_scout", "label": "纯利润试错"},
+        ],
+        "items": pool,
     }
+
+    discovery_feed = {
+        "updated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "shift_label": f"{now.hour:02d}:00 班次寻宝",
+        "explored_angles": ["类京东大厂", "银行立减金", "支付与公开线报", "纯利润试错观察"],
+        "items": discovery_items,
+    }
+
+    crawl_audit = {
+        "crawled_at": crawled_at,
+        "pool_total": len(pool),
+        "filtered_noise_count": filtered_count,
+        "pages_sampled": audit_pages,
+    }
+    return hourly_wool_pool, discovery_feed, crawl_audit
 
 
 async def enrich_with_crawl4ai(data: dict[str, Any]) -> dict[str, Any]:
@@ -483,7 +794,7 @@ async def enrich_with_crawl4ai(data: dict[str, Any]) -> dict[str, Any]:
             if res and res.success and res.markdown:
                 txt = getattr(res.markdown, "fit_markdown", None) or getattr(res.markdown, "raw_markdown", "") or ""
                 treasury_notices = parse_bond_notices(txt)
-                print(f"[Crawl4AI] 债市门户抓取 {len(txt)} chars，提取动态 {len(treasury_notices)} 条")
+                print(f"[Crawl4AI] 债市门户 fit_markdown={len(txt)} chars，提取动态 {len(treasury_notices)} 条")
         except Exception as exc:
             print(f"[WARN] Crawl4AI 债市门户抓取降级: {exc}")
 
@@ -522,22 +833,27 @@ async def enrich_with_crawl4ai(data: dict[str, Any]) -> dict[str, Any]:
                                 "url": gg_url,
                             }
                         )
-                    print(f"[Crawl4AI] LOF {code} 公告页 {len(txt)} chars -> {notice[:40] if notice else '无匹配'}")
+                    print(f"[Crawl4AI] LOF {code} 公告页 fit_markdown={len(txt)} chars -> {notice[:40] if notice else '无匹配'}")
             except Exception as exc:
                 print(f"[WARN] Crawl4AI LOF {code} 公告抓取降级: {exc}")
 
-        # 3. 每日全网随机低风险机会发掘引擎
+        # 3. 4 大赛道全网每小时羊毛池
         try:
-            discovery_feed = await discover_wildcard_opportunities(
+            hourly_pool, discovery_feed, crawl_audit = await build_hourly_wool_pool(
                 crawler, md_gen, CrawlerRunConfig, CacheMode, data, now
             )
+            data["hourly_wool_pool"] = hourly_pool
             data["discovery_feed"] = discovery_feed
-            sources_checked += len(discovery_feed.get("items") or [])
-            print(f"[Crawl4AI] 全网随机奇遇探索方向 {discovery_feed['explored_angles']} -> 收录 {len(discovery_feed['items'])} 条")
+            data["crawl_audit"] = crawl_audit
+            sources_checked += len(hourly_pool.get("items") or [])
+            print(
+                f"[Crawl4AI] 全网羊毛池构建完成：共 {hourly_pool['total_items']} 条，"
+                f"过滤噪音 {crawl_audit['filtered_noise_count']} 条，"
+                f"深抓外部页 {len(crawl_audit['pages_sampled'])} 篇"
+            )
         except Exception as exc:
-            print(f"[WARN] 全网随机奇遇引擎降级: {exc}")
+            print(f"[WARN] 全网羊毛池引擎降级: {exc}")
 
-    # 把提取到的最新债市/国债动态合并进储蓄国债信号摘要
     if treasury_notices:
         latest = treasury_notices[0]
         for sig in data.get("signals") or []:
@@ -577,7 +893,7 @@ def main() -> int:
     APP_JSON.write_text(serialized, encoding="utf-8")
     if MP_JS.parent.exists():
         MP_JS.write_text(f"module.exports = {serialized}\n", encoding="utf-8")
-    print(f"[OK] Crawl4AI 补强与全网随机发掘已写入 {APP_JSON}")
+    print(f"[OK] Crawl4AI 多渠道羊毛池已写入 {APP_JSON}")
     return 0
 
 

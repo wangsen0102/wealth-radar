@@ -157,6 +157,43 @@ export default function App() {
     [updateState]
   )
 
+  const handleUpdatePlatformStatus = useCallback(
+    (platformId: string, status: 'todo' | 'enrolled' | 'done') => {
+      updateState((prev) => ({
+        ...prev,
+        platformStatuses: { ...(prev.platformStatuses || {}), [platformId]: status },
+      }))
+      if (status === 'done') {
+        setConfettiKey((k) => k + 1)
+        toast.success('平台羊毛已领奖', { description: '记得把白赚的收益划入复利金树池' })
+      } else if (status === 'enrolled') {
+        toast.info('已标记为「已报名」')
+      }
+    },
+    [updateState]
+  )
+
+  const handleDismissWool = useCallback(
+    (woolId: string) => {
+      updateState((prev) => ({
+        ...prev,
+        dismissedWoolIds: (prev.dismissedWoolIds || []).includes(woolId)
+          ? prev.dismissedWoolIds
+          : [...(prev.dismissedWoolIds || []), woolId],
+      }))
+      toast.info('已隐藏该条机会（底部可随时恢复）')
+    },
+    [updateState]
+  )
+
+  const handleRestoreAllWool = useCallback(() => {
+    updateState((prev) => ({
+      ...prev,
+      dismissedWoolIds: [],
+    }))
+    toast.success('已恢复全部全网羊毛卡片')
+  }, [updateState])
+
   const handleAddLedger = useCallback(
     (entry: Omit<LedgerEntry, 'id'>) => {
       updateState((prev) => ({
@@ -373,6 +410,9 @@ export default function App() {
                 onSelectSignal={setSelectedSignal}
                 onUndoSignal={handleUndoSignal}
                 onUpdateBankStatus={handleUpdateBankStatus}
+                onUpdatePlatformStatus={handleUpdatePlatformStatus}
+                onDismissWool={handleDismissWool}
+                onRestoreAllWool={handleRestoreAllWool}
               />
             )}
             {activeTab === 'tree' && (

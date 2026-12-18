@@ -1728,6 +1728,12 @@ def fetch_gemini_intelligence(today: datetime.date) -> dict[str, Any] | None:
       "source_label": "信息来源说明（如官方公开活动/社区汇总）"
     }}
   ],
+  "ai_advisor_note": {{
+    "headline": "结合当前持仓的一句话理性建议（用户已购1万中金360天6.80%，余2万闲置资金，厌恶股票亏损）",
+    "actions": ["今日理性动作1", "今日理性动作2", "今日理性动作3"],
+    "avoid": "今日明确劝退的1件事",
+    "pure_profit_idea": "仅用已赚纯利润（绝不动本金）可留意的1个低成本高赔率方向"
+  }},
   "cross_platform_digest": [
     {{
       "platform": "公众号/社区精选 | YouTube 华人理财提炼 | X (Twitter) 理财雷达提炼",
@@ -1789,6 +1795,160 @@ def fetch_gemini_intelligence(today: datetime.date) -> dict[str, Any] | None:
     except Exception as exc:
         print(f"[WARN] Gemini 调用失败（将自动回退保底情报）: {exc}")
         return None
+
+
+def get_digital_wealth_platforms(today: datetime.date) -> list[dict[str, Any]]:
+    """类京东金融的 7 大正规互联网财富与数字银行巡检清单。"""
+    month_tag = f"{today.month}月"
+    return [
+        {
+            "id": "webank",
+            "name": "微众银行",
+            "tag": "腾讯系数字银行 · 优先查",
+            "priority": "high",
+            "app_name": "微众银行 App",
+            "search_keywords": ["资产提升", "财富节节高", "活期+Plus"],
+            "min_threshold": 10000,
+            "typical_lock_days": 15,
+            "est_per_10k_min": 15,
+            "est_per_10k_max": 60,
+            "reward_form": "微众积分（1万积分=100元兑微信立减金/E卡）",
+            "asset_scope": "活期+ / 活期+Plus / 稳健存款及现金管理（受50万存款保险或低波货基）",
+            "steps": [
+                "打开微众银行 App 顶部搜索「资产提升」或「财富节节高」",
+                "先点击活动页「立即报名」，确认新转入 1万–2万 需保持的天数",
+                "买入「活期+ / 活期+Plus」达标，积分到账后 1:1 兑换微信立减金",
+            ],
+            "pitfall": "未点报名直接转钱不算增量；部分月度积分活动需要保持过指定考核日。",
+            "cycle_hint": f"{month_tag}重点关注1万/2万活期+Plus资产提升与积分换微信立减金",
+        },
+        {
+            "id": "aibank",
+            "name": "百信银行",
+            "tag": "中信+百度直销银行",
+            "priority": "high",
+            "app_name": "百信银行 App",
+            "search_keywords": ["资产提升", "新客专享", "微信立减金"],
+            "min_threshold": 10000,
+            "typical_lock_days": 14,
+            "est_per_10k_min": 12,
+            "est_per_10k_max": 50,
+            "reward_form": "微信立减金 / 加息券",
+            "asset_scope": "银行普通存款（受50万国家存款保险保护）与稳健现金理财",
+            "steps": [
+                "在百信银行 App 搜「新客专享」或「资产提升」查看 1万/2万 档位",
+                "务必认准标明「存款」或「R1现金管理」的产品，先报名再入金",
+                "持有满活动要求天数后，在「我的卡券」领取微信立减金",
+            ],
+            "pitfall": "非存款类代销基金不享存款保险；提前支取定期会失去活动奖励且按活期计息。",
+            "cycle_hint": f"{month_tag}可核对新客/年终资产达标1万-2万档立减金",
+        },
+        {
+            "id": "mybank",
+            "name": "网商银行",
+            "tag": "蚂蚁系 · 支付宝生态",
+            "priority": "medium",
+            "app_name": "支付宝小程序「网商银行」/ App",
+            "search_keywords": ["快捷支付红包", "余额升级", "余利宝"],
+            "min_threshold": 1000,
+            "typical_lock_days": 7,
+            "est_per_10k_min": 5,
+            "est_per_10k_max": 30,
+            "reward_form": "支付宝支付红包 / 快捷立减",
+            "asset_scope": "余利宝 / 网商银行活期余额升级服务",
+            "steps": [
+                "支付宝顶部搜「网商银行」进入官方小程序或专属页面",
+                "查看「天天领红包 / 快捷支付红包 / 资产提升」当期入口",
+                "消费付款时选网商银行卡自动抵扣红包，省下的钱转入复利池",
+            ],
+            "pitfall": "注意红包有效期（常为 3–7 天），别领完忘了核销过期。",
+            "cycle_hint": f"{month_tag}常规可顺手薅快捷支付红包与余利宝活钱收益",
+        },
+        {
+            "id": "zbank",
+            "name": "众邦银行",
+            "tag": "民营银行 · 50万存款保险",
+            "priority": "medium",
+            "app_name": "众邦银行 App / 微信小程序",
+            "search_keywords": ["新客专享", "资产达标", "立减金"],
+            "min_threshold": 10000,
+            "typical_lock_days": 30,
+            "est_per_10k_min": 15,
+            "est_per_10k_max": 55,
+            "reward_form": "微信立减金 / 现金奖励",
+            "asset_scope": "人民币储蓄存款（50万以内全额存款保险赔付）",
+            "steps": [
+                "打开众邦银行 App 查看「新客福利」或「资产达标送立减金」",
+                "核对起存金额、锁定期（常见 7天/15天/30天）及立减金库存",
+                "到期本息自动回账后转出，再去下一家轮动",
+            ],
+            "pitfall": "需首次开户未绑定过电子账户才算新客；切勿买成高风险代销理财。",
+            "cycle_hint": f"{month_tag}适合作为券商新客空窗期的1万-2万短期轮动站",
+        },
+        {
+            "id": "lct",
+            "name": "腾讯理财通",
+            "tag": "微信内置 · 零钱通生态",
+            "priority": "medium",
+            "app_name": "微信 → 服务 → 理财通",
+            "search_keywords": ["资产升级", "加仓有礼", "新客福利"],
+            "min_threshold": 5000,
+            "typical_lock_days": 14,
+            "est_per_10k_min": 8,
+            "est_per_10k_max": 35,
+            "reward_form": "微信支付立减金 / 信用卡还款券",
+            "asset_scope": "货币基金（零钱通）/ 稳健短债（R1-R2）",
+            "steps": [
+                "微信 → 我 → 服务 → 理财通，在首页焦点图找「加仓有礼 / 资产升级」",
+                "优先选择标注「货币基金」或「R1-R2 7天短债」且 0 申购费产品",
+                "先点击报名，达标后在「我的福利」提取微信立减金或还款券",
+            ],
+            "pitfall": "跳过要求购买中高风险偏股基金或锁定半年以上的加息券。",
+            "cycle_hint": f"{month_tag}盯紧1万-2万零钱通升级及信用卡免费还款券",
+        },
+        {
+            "id": "antwealth",
+            "name": "蚂蚁财富",
+            "tag": "支付宝 · 理财频道",
+            "priority": "medium",
+            "app_name": "支付宝 App → 理财",
+            "search_keywords": ["新客理财", "理财红包", "稳健体验金"],
+            "min_threshold": 1000,
+            "typical_lock_days": 7,
+            "est_per_10k_min": 5,
+            "est_per_10k_max": 28,
+            "reward_form": "基金抵扣红包 / 体验金收益",
+            "asset_scope": "同业存单指数 / 货币基金 / 超短债",
+            "steps": [
+                "支付宝进「理财」频道，搜「新客理财」或「福利中心」领券",
+                "仅将红包用于购买 R1 货币基金或同业存单（7天持有，注意赎回费率）",
+                "核对体验金提现前置条件，确认无隐形长锁仓再参与",
+            ],
+            "pitfall": "部分体验金需要额外购买指定长锁产品才能提现，不划算直接放弃。",
+            "cycle_hint": f"{month_tag}只用无门槛货基/同业存单红包，绝不碰高风险权益券",
+        },
+        {
+            "id": "ttjj_dxm",
+            "name": "天天基金 & 度小满",
+            "tag": "公募财富号 & 新人礼",
+            "priority": "low",
+            "app_name": "天天基金 App / 度小满 App",
+            "search_keywords": ["财富号红包", "新人三重礼", "现金券"],
+            "min_threshold": 100,
+            "typical_lock_days": 7,
+            "est_per_10k_min": 5,
+            "est_per_10k_max": 30,
+            "reward_form": "现金红包 / 定投券 / 短期加息",
+            "asset_scope": "货币基金 / 短债基金 / 持牌银行存款",
+            "steps": [
+                "天天基金 App 进「活动中心 / 财富号」参加年末答题/浏览小任务抽现金",
+                "度小满新客可看「新人三重礼」，只选持牌银行存款或 R1 货币标的",
+                "所有 0 元活动赚到的几元到几十元直接归集回稳健复投池",
+            ],
+            "pitfall": "度小满切勿误点信贷/借钱页面，只进理财与银行存款区。",
+            "cycle_hint": f"{month_tag}天天基金年末财富号抽奖多，可零成本顺手刮奖",
+        },
+    ]
 
 
 def build_today_actions(today: datetime.date, repos: dict[str, Any], funds: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1876,6 +2036,7 @@ def main() -> None:
     cash_etfs = fetch_cash_etfs()
     signals, hero_verdict = build_signals(now, lof_arbitrage, cash_etfs, repos, funds)
     banks = get_user_8_banks_config(today)
+    digital_platforms = get_digital_wealth_platforms(today)
     brokers = get_recommended_brokers()
     tutorials = get_bilibili_tutorials()
     compounding = get_compounding_blueprint()
@@ -1894,50 +2055,59 @@ def main() -> None:
             if isinstance(upd, str) and upd.strip():
                 b["cycle_hint"] = upd.strip()
         grounding_sources = ai_data.get("_grounding_sources", [])
+        ai_advisor_note = ai_data.get("ai_advisor_note")
     else:
         opportunities = get_baseline_opportunities(today)
         cross_digest = get_baseline_cross_platform_digest()
         morning_headline = "年末低息保卫战：用 8 张银行卡 + 3 家券商新客为 3 万元提速"
         morning_summary = (
             "今日深市国债逆回购、宏利京元宝A/余额宝/零钱通及短债基金真实行情已联网刷新；"
-            "配置你 Google AI Pro 附带的免费 Gemini Key 后，每天 08:00 还将自动联网提炼全网最新限时活动。"
+            "本地理性投顾与 4 班次全网 Crawl4AI 寻宝池已就绪。"
         )
         grounding_sources = []
+        ai_advisor_note = None
 
     today_actions = build_today_actions(today, repos, funds)
 
     # 补充默认预置的个人台账种子（仅在用户浏览器 localStorage 为空时首次初始化使用）
     default_ledger_seed = [
         {
-            "id": "seed-jd-2000",
-            "platform": "京东小金库（宏利京元宝货币A）",
-            "category": "互联网短锁",
-            "amount": 2000,
-            "start_date": "2026-12-15",
-            "unlock_date": "2026-12-17",
-            "expected_reward": 20.13,
+            "id": "seed-cicc-132023360",
+            "platform": "中金财富金汇利 · 新客特享360天期 (132023360)",
+            "category": "券商新客",
+            "amount": 10000,
+            "start_date": "2026-12-18",
+            "unlock_date": "2027-12-13",
+            "expected_reward": 666.96,
             "status": "locked",
-            "note": "限时转入福利：已领 20.13 元红包，锁 3 天到期后免费提现回浦发尾号4655"
+            "note": "深交所质押式报价回购（6.80%到期年化，支持0.35%提前购回）；剩余2万可叠10天6.45%，买完关闭自动扫单",
         },
         {
-            "id": "seed-cash-28000",
-            "platform": "浦发银行卡（待配置闲置资金）",
+            "id": "seed-cash-20000",
+            "platform": "待配置闲置资金（中金10天企微 / 华泰接力）",
             "category": "待分配",
-            "amount": 28000,
-            "start_date": "2026-12-15",
+            "amount": 20000,
+            "start_date": "2026-12-18",
             "unlock_date": "",
             "expected_reward": 0,
             "status": "idle",
-            "note": "建议优先拿出 2.5万–2.8万元吃第 1 家国内券商 28 天新客理财，或备战 1 月 1 日银行开门红"
-        }
+            "note": "先确认中金企微2万10天6.45%（赚¥35.34），到期提现后转入华泰买63天5.68%（赚¥196.08）",
+        },
     ]
 
-    # 计算当前班次（早报 08:00 / 晚报 20:00）及下次刷新时间
-    edition = "晚报 · 20:00 班次" if now.hour >= 14 else "早报 · 08:00 班次"
-    if now.hour < 8:
-        next_refresh = now.replace(hour=8, minute=0, second=0, microsecond=0)
-    elif now.hour < 20:
-        next_refresh = now.replace(hour=20, minute=0, second=0, microsecond=0)
+    # 计算当前班次（08:00 / 12:00 / 16:00 / 20:00）及下次刷新时间
+    if now.hour < 11:
+        edition = "早报 · 08:00 班次"
+    elif now.hour < 15:
+        edition = "午报 · 12:00 班次"
+    elif now.hour < 19:
+        edition = "盘后 · 16:00 班次"
+    else:
+        edition = "晚报 · 20:00 班次"
+
+    next_slot_hour = next((h for h in (8, 12, 16, 20) if h > now.hour), None)
+    if next_slot_hour is not None:
+        next_refresh = now.replace(hour=next_slot_hour, minute=0, second=0, microsecond=0)
     else:
         next_refresh = (now + datetime.timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0)
 
@@ -1948,8 +2118,8 @@ def main() -> None:
             "updated_date": now.strftime("%Y-%m-%d"),
             "weekday_cn": ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"][now.weekday()],
             "edition": edition,
-            "schedule_note": "每日 08:00 与 20:00 自动刷新资讯与行情",
-            "refresh_slots": ["08:00", "20:00"],
+            "schedule_note": "每日 08:00/12:00/16:00/20:00 四次抓取 · 页面每小时整点轮动",
+            "refresh_slots": ["08:00", "12:00", "16:00", "20:00"],
             "next_refresh_at": next_refresh.strftime("%Y-%m-%d %H:%M:%S"),
             "ai_mode": ai_mode,
             "base_calc_amount": 10000,
@@ -1960,6 +2130,7 @@ def main() -> None:
             "grounding_sources": grounding_sources,
         },
         "hero_verdict": hero_verdict,
+        "ai_advisor_note": ai_advisor_note,
         "signals": signals,
         "lof_arbitrage": lof_arbitrage,
         "cash_etfs": cash_etfs,
@@ -1969,6 +2140,7 @@ def main() -> None:
         "funds": funds,
         "convertible_bonds": cbonds,
         "user_banks": banks,
+        "digital_platforms": digital_platforms,
         "recommended_brokers": brokers,
         "compounding": compounding,
         "cross_platform_digest": cross_digest,

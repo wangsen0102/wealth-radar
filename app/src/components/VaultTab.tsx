@@ -548,8 +548,8 @@ export function VaultTab({
           onChange={onToggleAutoBackup}
         />
         <RibbonSwitch
-          label="早晚双班次刷新提醒"
-          description="顶部状态栏倒计时提醒 08:00 与 20:00 最新行情"
+          label="每日四班次刷新提醒"
+          description="顶部倒计时提醒 08:00 / 12:00 / 16:00 / 20:00 最新行情"
           checked={userState.refreshAlertEnabled}
           onChange={onToggleRefreshAlert}
         />

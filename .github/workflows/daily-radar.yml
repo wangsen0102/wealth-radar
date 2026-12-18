@@ -1,9 +1,9 @@
-name: 拾金晨报 · 每日08:00与20:00双次轮询
+name: 拾金晨报 · 每日四班次自动轮询与智能提醒
 
 on:
   schedule:
-    # 北京时间 08:00 (UTC 00:00) 与 北京时间 20:00 (UTC 12:00) 每日两次自动刷新
-    - cron: "0 0,12 * * *"
+    # 北京时间 08:00 / 12:00 / 16:00 / 20:00 (UTC 00/04/08/12) 每日四次自动刷新
+    - cron: "0 0,4,8,12 * * *"
   # 支持在 GitHub 仓库 Actions 页面随时手动点击「Run workflow」立即刷新一次
   workflow_dispatch:
 
@@ -40,20 +40,29 @@ jobs:
             playwright install chromium
           fi
 
-      - name: 抓取最新金融行情与新客活动数据（08:00 / 20:00）
+      - name: 抓取最新金融行情与新客活动数据（08:00 / 12:00 / 16:00 / 20:00）
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
         run: python scripts/daily_fetch.py
 
-      - name: Crawl4AI 双引擎补强官网国债与基金限购公告
+      - name: Crawl4AI 多渠道抓取全网羊毛池与官方公告
         continue-on-error: true
         env:
           PYTHONUTF8: "1"
           PYTHONIOENCODING: "utf-8"
         run: python scripts/crawl4ai_enrich.py
 
-      - name: 可选发送每日邮件晨报
+      - name: 智能推送手机告警（08:00晨报或命中高息异动才发，未配Token自动跳过）
+        continue-on-error: true
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: python scripts/notify_alert.py
+
+      - name: 可选发送每日邮件晨报（仅早班或手动触发）
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -62,10 +71,11 @@ jobs:
           MAIL_TO: ${{ secrets.MAIL_TO }}
           SITE_URL: ${{ secrets.SITE_URL }}
         run: |
-          if [ -n "$SMTP_HOST" ] && [ -n "$MAIL_TO" ]; then
+          BJ_HOUR=$(TZ=Asia/Shanghai date '+%H')
+          if [ -n "$SMTP_HOST" ] && [ -n "$MAIL_TO" ] && { [ "$BJ_HOUR" -ge 7 ] && [ "$BJ_HOUR" -le 10 ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; }; then
             python scripts/send_email.py
           else
-            echo "未配置邮箱 Secrets，跳过邮件推送（行情数据已完成更新）。"
+            echo "非早班发信时段或未配置邮箱 Secrets，跳过邮件推送（网页与告警检查已完成）。"
           fi
 
       - name: 自动提交最新数据（触发腾讯云 EdgeOne Pages 自动重新发布）
@@ -79,7 +89,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "本次数据无实质变更，跳过提交。"
           else
-            git commit -m "chore: 每日08:00/20:00自动刷新资讯数据 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
+            git commit -m "chore: 自动刷新全网行情与羊毛池 ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
             git push
           fi
 

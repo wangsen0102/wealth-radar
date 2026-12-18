@@ -4,18 +4,17 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Compass,
   Copy,
-  ExternalLink,
   Flame,
   HelpCircle,
   Landmark,
   RotateCcw,
-  Shuffle,
   Sun,
   Timer,
   X,
 } from 'lucide-react'
+import { HourlyWoolCarousel } from '@/components/HourlyWoolCarousel'
+import { RationalAdvisorCard } from '@/components/RationalAdvisorCard'
 import { SignalCard } from '@/components/SignalCard'
 import { TermText, useGlossary } from '@/components/TermDrawer'
 import { RibbonSegmentedTabs, toast } from '@/components/ribbon/RibbonPrimitives'
@@ -33,6 +32,9 @@ interface Props {
   onSelectSignal: (signal: Signal) => void
   onUndoSignal: (signalId: string) => void
   onUpdateBankStatus: (bankId: string, status: 'todo' | 'enrolled' | 'done') => void
+  onUpdatePlatformStatus: (platformId: string, status: 'todo' | 'enrolled' | 'done') => void
+  onDismissWool: (woolId: string) => void
+  onRestoreAllWool: () => void
 }
 
 export function RadarTab({
@@ -43,13 +45,15 @@ export function RadarTab({
   onSelectSignal,
   onUndoSignal,
   onUpdateBankStatus,
+  onUpdatePlatformStatus,
+  onDismissWool,
+  onRestoreAllWool,
 }: Props) {
   const { openTerm } = useGlossary()
   const [filterMode, setFilterMode] = useState<'all' | 'green'>('all')
   const [showDoneSignals, setShowDoneSignals] = useState(false)
-  const [selectedBank, setSelectedBank] = useState<BankItem | null>(null)
-  const [expandedDiscoveryId, setExpandedDiscoveryId] = useState<string | null>(null)
-  const [discoverySeed, setDiscoverySeed] = useState(0)
+  const [checkTab, setCheckTab] = useState<'banks' | 'platforms'>('platforms')
+  const [selectedCheck, setSelectedCheck] = useState<{ item: BankItem; kind: 'bank' | 'platform' } | null>(null)
 
   const refreshInfo = useMemo(() => getNextRefreshInfo(), [])
   const signals = data.signals || []
@@ -139,12 +143,13 @@ export function RadarTab({
     [data.user_banks, userState.bankStatuses]
   )
 
-  const discoveryItems = useMemo(() => {
-    const raw = data.discovery_feed?.items || []
-    if (raw.length <= 1 || discoverySeed === 0) return raw
-    const offset = discoverySeed % raw.length
-    return [...raw.slice(offset), ...raw.slice(0, offset)]
-  }, [data.discovery_feed, discoverySeed])
+  const checkedPlatformCount = useMemo(
+    () =>
+      (data.digital_platforms || []).filter(
+        (p) => (userState.platformStatuses || {})[p.id] && userState.platformStatuses[p.id] !== 'todo'
+      ).length,
+    [data.digital_platforms, userState.platformStatuses]
+  )
 
   const handleCopyKeyword = async (kw: string, appName: string) => {
     try {
@@ -226,12 +231,15 @@ export function RadarTab({
             </p>
             {data.crawl4ai_intel?.enabled && (
               <p className="mt-1 text-[11.5px] text-ink-secondary">
-                双引擎核验 {data.crawl4ai_intel.sources_checked} 项官方公告 · 每日 08:00 / 20:00 同步
+                Crawl4AI 已核验 {data.crawl4ai_intel.sources_checked} 项渠道 · 每日 08/12/16/20 点四班次更新
               </p>
             )}
           </div>
         </div>
       </section>
+
+      {/* 4.5 Personalized Rational Investment Advisor */}
+      <RationalAdvisorCard data={data} userState={userState} />
 
       {/* 5. 7-Day Activity Strip (Logbook Screen 2 motif) */}
       <section className="rr-card flex items-center justify-between gap-3">
@@ -452,153 +460,95 @@ export function RadarTab({
         </div>
       )}
 
-      {/* 9. Daily Cross-web Random Discovery Feed */}
-      {data.discovery_feed && discoveryItems.length > 0 && (
-        <section className="space-y-3 pt-2">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <div>
-              <span className="rr-legend flex items-center gap-1.5">
-                <Compass className="size-3 text-ink-secondary" aria-hidden />
-                <span>DISCOVERY · {data.discovery_feed.shift_label}</span>
-              </span>
-              <h2 className="rr-outing-name mt-0.5 text-[22px]">全网随机奇遇</h2>
-            </div>
-            {discoveryItems.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setDiscoverySeed((n) => n + 1)}
-                className="rr-well inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold text-ink whitespace-nowrap active:scale-95"
-              >
-                <Shuffle className="size-3 text-pine" aria-hidden />
-                <span>换条看</span>
-              </button>
-            )}
-          </div>
+      {/* 9. Hourly Rotating All-Web Wool Radar */}
+      <HourlyWoolCarousel
+        pool={data.hourly_wool_pool}
+        dismissedIds={userState.dismissedWoolIds || []}
+        onDismiss={onDismissWool}
+        onRestoreAll={onRestoreAllWool}
+      />
 
-          <div className="space-y-3">
-            {discoveryItems.map((item) => {
-              const isExpanded = expandedDiscoveryId === item.id
-              return (
-                <article key={item.id} className="rr-card space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-[11px] font-bold text-emerald-ink whitespace-nowrap">
-                        {item.angle}
-                      </span>
-                      <span className="rounded-full bg-sky-tint px-2.5 py-0.5 text-[11px] font-bold text-sky-ink whitespace-nowrap">
-                        {item.risk_tag}
-                      </span>
-                    </div>
-                    <span className="rr-data-mono text-ink-muted">{item.capital_fit}</span>
-                  </div>
-
-                  <h3 className="rr-outing-name text-[19px]">{item.title}</h3>
-                  <p className="text-xs leading-relaxed text-ink-secondary">
-                    <TermText text={item.action_summary} />
-                  </p>
-
-                  {isExpanded && (
-                    <div className="space-y-2 border-t border-hairline pt-2.5 text-xs">
-                      <div className="rr-well rounded-[14px] p-3 leading-relaxed text-ink">
-                        <strong className="text-pine">怎么操作：</strong>
-                        <TermText text={item.how_to} />
-                      </div>
-                      <div className="rounded-[14px] bg-amber-tint p-3 leading-relaxed text-amber-ink">
-                        <strong>风控红线：</strong>
-                        <span>{item.caution}</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <span className="rr-data-mono truncate font-semibold text-emerald-ink">
-                      {item.benefit_hint}
-                    </span>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {item.source_url && item.source_url.startsWith('http') && (
-                        <a
-                          href={item.source_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rr-well inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 text-xs font-bold text-ink-secondary whitespace-nowrap"
-                        >
-                          <ExternalLink className="size-3" aria-hidden />
-                          <span>核实</span>
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setExpandedDiscoveryId(isExpanded ? null : item.id)}
-                        className="inline-flex min-h-[30px] items-center rounded-full bg-pine px-3 text-xs font-bold text-ink-inverse whitespace-nowrap"
-                      >
-                        {isExpanded ? '收起' : '看操作'}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* 10. 8 Bank Cards Monthly Check */}
+      {/* 10. 7 Fintech Platforms & 8 Bank Cards Monthly Check */}
       <section className="space-y-3 pt-2">
-        <div className="flex items-center justify-between px-1">
+        <div className="flex items-end justify-between gap-2 px-1">
           <div>
             <span className="rr-legend flex items-center gap-1.5">
               <Landmark className="size-3 text-ink-secondary" aria-hidden />
-              <span>BANK CHECK · 月度巡检</span>
+              <span>PLATFORMS & BANKS · 月度巡检</span>
             </span>
-            <h2 className="rr-outing-name mt-0.5 text-[22px]">你的 8 张银行卡</h2>
+            <h2 className="rr-outing-name mt-0.5 text-[22px]">类京东平台 & 银行卡</h2>
           </div>
-          <span className="rr-data-mono rounded-full bg-surface px-3 py-1 font-bold text-pine" style={{ boxShadow: 'var(--rr-shadow-card)' }}>
-            已检 {checkedBankCount} / {(data.user_banks || []).length}
+          <span
+            className="rr-data-mono shrink-0 rounded-full bg-surface px-3 py-1 font-bold text-pine"
+            style={{ boxShadow: 'var(--rr-shadow-card)' }}
+          >
+            {checkTab === 'platforms'
+              ? `已查 ${checkedPlatformCount}/${(data.digital_platforms || []).length}`
+              : `已检 ${checkedBankCount}/${(data.user_banks || []).length}`}
           </span>
         </div>
 
+        <RibbonSegmentedTabs
+          ariaLabel="巡检渠道分类"
+          value={checkTab}
+          onValueChange={(v) => setCheckTab(v as 'banks' | 'platforms')}
+          options={[
+            { value: 'platforms', label: `类京东大厂 (${(data.digital_platforms || []).length})` },
+            { value: 'banks', label: `8 张银行卡 (${(data.user_banks || []).length})` },
+          ]}
+        />
+
         <div className="grid grid-cols-2 gap-3">
-          {(data.user_banks || []).map((bank) => {
-            const st = userState.bankStatuses[bank.id] || 'todo'
-            return (
-              <button
-                key={bank.id}
-                type="button"
-                onClick={() => setSelectedBank(bank)}
-                className="rr-tile rr-card-interactive flex min-h-[76px] items-center justify-between gap-2 p-3.5 text-left"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-bold text-ink">{bank.name}</div>
-                  <div className="rr-data-mono mt-1 text-emerald-ink">
-                    ¥{bank.est_per_10k_min}–{bank.est_per_10k_max}
-                  </div>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    st === 'done'
-                      ? 'bg-emerald-tint text-emerald-ink'
-                      : st === 'enrolled'
-                      ? 'bg-sky-tint text-sky-ink'
-                      : 'rr-well text-ink-muted'
-                  }`}
+          {(checkTab === 'platforms' ? data.digital_platforms || [] : data.user_banks || []).map(
+            (item) => {
+              const statusMap =
+                checkTab === 'platforms' ? userState.platformStatuses || {} : userState.bankStatuses
+              const st = statusMap[item.id] || 'todo'
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedCheck({
+                      item,
+                      kind: checkTab === 'platforms' ? 'platform' : 'bank',
+                    })
+                  }
+                  className="rr-tile rr-card-interactive flex min-h-[76px] items-center justify-between gap-2 p-3.5 text-left"
                 >
-                  {st === 'done' ? '已领' : st === 'enrolled' ? '已报' : '去查'}
-                </span>
-              </button>
-            )
-          })}
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold text-ink">{item.name}</div>
+                    <div className="rr-data-mono mt-1 text-emerald-ink">
+                      ¥{item.est_per_10k_min}–{item.est_per_10k_max}
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      st === 'done'
+                        ? 'bg-emerald-tint text-emerald-ink'
+                        : st === 'enrolled'
+                        ? 'bg-sky-tint text-sky-ink'
+                        : 'rr-well text-ink-muted'
+                    }`}
+                  >
+                    {st === 'done' ? '已领' : st === 'enrolled' ? '已报' : '去查'}
+                  </span>
+                </button>
+              )
+            }
+          )}
         </div>
       </section>
 
-      {/* Bank Detail Modal */}
-      {selectedBank && (
+      {/* Bank / Platform Detail Modal */}
+      {selectedCheck && (
         <div
           className="rr-modal-scrim fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="bank-sheet-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedBank(null)
+            if (e.target === e.currentTarget) setSelectedCheck(null)
           }}
         >
           <div
@@ -607,15 +557,15 @@ export function RadarTab({
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="rr-legend">{selectedBank.app_name}</span>
+                <span className="rr-legend">{selectedCheck.item.app_name}</span>
                 <h3 id="bank-sheet-title" className="rr-outing-name mt-0.5">
-                  {selectedBank.name}月度巡检
+                  {selectedCheck.item.name}月度巡检
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedBank(null)}
-                aria-label="关闭银行弹窗"
+                onClick={() => setSelectedCheck(null)}
+                aria-label="关闭弹窗"
                 className="rr-btn-circle"
               >
                 <X className="size-4" aria-hidden />
@@ -625,11 +575,11 @@ export function RadarTab({
             <div className="space-y-1.5">
               <span className="rr-legend block">点一下复制搜索词</span>
               <div className="flex flex-wrap gap-2">
-                {selectedBank.search_keywords.map((kw) => (
+                {selectedCheck.item.search_keywords.map((kw) => (
                   <button
                     key={kw}
                     type="button"
-                    onClick={() => handleCopyKeyword(kw, selectedBank.app_name)}
+                    onClick={() => handleCopyKeyword(kw, selectedCheck.item.app_name)}
                     className="inline-flex h-8 items-center gap-1.5 rounded-full bg-pine px-3 text-xs font-bold text-ink-inverse"
                   >
                     <Copy className="size-3" aria-hidden />
@@ -641,11 +591,11 @@ export function RadarTab({
 
             <div className="rr-well rounded-[16px] p-3 text-xs text-ink-secondary">
               <strong className="text-ink">计入资产范围：</strong>
-              {selectedBank.asset_scope}
+              {selectedCheck.item.asset_scope}
             </div>
 
             <ol className="space-y-2">
-              {selectedBank.steps.map((s, i) => (
+              {selectedCheck.item.steps.map((s, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-ink">
                   <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-pine text-[11px] font-bold text-ink-inverse">
                     {i + 1}
@@ -657,7 +607,7 @@ export function RadarTab({
 
             <div className="rounded-[16px] bg-amber-tint p-3 text-xs leading-relaxed text-amber-ink">
               <strong>防坑提醒：</strong>
-              {selectedBank.pitfall}
+              {selectedCheck.item.pitfall}
             </div>
 
             <div className="grid grid-cols-3 gap-2 pt-1">
@@ -668,14 +618,22 @@ export function RadarTab({
                   { v: 'done', label: '已领奖' },
                 ] as const
               ).map((opt) => {
-                const active = (userState.bankStatuses[selectedBank.id] || 'todo') === opt.v
+                const statusMap =
+                  selectedCheck.kind === 'platform'
+                    ? userState.platformStatuses || {}
+                    : userState.bankStatuses
+                const active = (statusMap[selectedCheck.item.id] || 'todo') === opt.v
                 return (
                   <button
                     key={opt.v}
                     type="button"
                     onClick={() => {
-                      onUpdateBankStatus(selectedBank.id, opt.v)
-                      setSelectedBank(null)
+                      if (selectedCheck.kind === 'platform') {
+                        onUpdatePlatformStatus(selectedCheck.item.id, opt.v)
+                      } else {
+                        onUpdateBankStatus(selectedCheck.item.id, opt.v)
+                      }
+                      setSelectedCheck(null)
                     }}
                     className={`flex min-h-[42px] items-center justify-center gap-1 rounded-full text-xs font-bold ${
                       active ? 'bg-pine text-ink-inverse' : 'rr-well text-ink'

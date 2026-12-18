@@ -190,7 +190,9 @@ export function createInitialState(seedLedger: LedgerEntry[]): UserLocalState {
     xp: 180,
     learnedLessons: [],
     doneSignals: [],
+    dismissedWoolIds: [],
     bankStatuses: {},
+    platformStatuses: {},
     bankStatusMonth: getCurrentMonthStr(),
     ledger: mergedSeed,
     autoBackupEnabled: true,
@@ -224,7 +226,10 @@ export function loadLocalState(seedLedger: LedgerEntry[]): UserLocalState {
         ledger: existingLedger,
         learnedLessons: Array.isArray(parsed.learnedLessons) ? parsed.learnedLessons : [],
         doneSignals: Array.isArray(parsed.doneSignals) ? parsed.doneSignals : [],
+        dismissedWoolIds: Array.isArray(parsed.dismissedWoolIds) ? parsed.dismissedWoolIds : [],
         bankStatuses: parsed.bankStatusMonth === getCurrentMonthStr() ? parsed.bankStatuses || {} : {},
+        platformStatuses:
+          parsed.bankStatusMonth === getCurrentMonthStr() ? parsed.platformStatuses || {} : {},
         bankStatusMonth: getCurrentMonthStr(),
       }
 
@@ -320,8 +325,16 @@ export function getNextRefreshInfo(): {
     currentEdition = '昨晚 20:00 班次'
     nextSlotLabel = '今日 08:00'
     target.setHours(8, 0, 0, 0)
-  } else if (h < 20) {
+  } else if (h < 12) {
     currentEdition = '早报 08:00 班次'
+    nextSlotLabel = '今日 12:00'
+    target.setHours(12, 0, 0, 0)
+  } else if (h < 16) {
+    currentEdition = '午报 12:00 班次'
+    nextSlotLabel = '今日 16:00'
+    target.setHours(16, 0, 0, 0)
+  } else if (h < 20) {
+    currentEdition = '盘后 16:00 班次'
     nextSlotLabel = '今晚 20:00'
     target.setHours(20, 0, 0, 0)
   } else {
