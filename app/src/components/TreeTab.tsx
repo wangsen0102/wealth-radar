@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react'
 import { Layers } from 'lucide-react'
 import { CompoundTree } from '@/components/CompoundTree'
-import { SnowballChart, type SnowballPoint } from '@/components/SnowballChart'
-import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
-import { GlassCounter } from '@/components/liquid-glass/glass-counter'
+import { ReliefPrisms3D, type PrismCell } from '@/components/ribbon/ReliefPrisms3D'
+import { RibbonSegmentedTabs, RibbonSlider } from '@/components/ribbon/RibbonPrimitives'
+import { UnrolledProfileChart } from '@/components/ribbon/UnrolledProfileChart'
 import { getTreeStageInfo } from '@/lib/storage'
 import type { DailyData, UserLocalState } from '@/types/radar'
 
 interface Props {
   data: DailyData
   userState: UserLocalState
+  dark?: boolean
 }
 
-export function TreeTab({ data, userState }: Props) {
+export function TreeTab({ data, userState, dark = false }: Props) {
   const [principal, setPrincipal] = useState(30000)
   const [monthlyWool, setMonthlyWool] = useState(150)
   const [monthlySave, setMonthlySave] = useState(0)
@@ -47,7 +48,7 @@ export function TreeTab({ data, userState }: Props) {
     let profitPool = 0
     let baseline = principal
 
-    const pts: SnowballPoint[] = [
+    const pts = [
       { year: 0, safePrincipal: safeP, profitPool: 0, snowballTotal: safeP, baselineTotal: baseline },
     ]
 
@@ -76,179 +77,241 @@ export function TreeTab({ data, userState }: Props) {
     }
   }, [principal, monthlyWool, monthlySave, years])
 
+  // Build 5x7 isometric relief prism cells representing multi-year snowball growth
+  const prismCells = useMemo<PrismCell[]>(() => {
+    const cells: PrismCell[] = []
+    const totalCols = 7
+    const totalRows = 5
+    const maxVal = Math.max(1, simResult.endTotal - principal)
+
+    for (let r = 0; r < totalRows; r++) {
+      for (let c = 0; c < totalCols; c++) {
+        const stepIdx = r * totalCols + c
+        const maxSteps = totalRows * totalCols - 1
+        const yearProgress = (stepIdx / maxSteps) * years
+        const yFloor = Math.floor(yearProgress)
+        const yCeil = Math.min(years, yFloor + 1)
+        const frac = yearProgress - yFloor
+        const p0 = simResult.points[yFloor] || simResult.points[0]
+        const p1 = simResult.points[yCeil] || simResult.points[simResult.points.length - 1]
+        const interpGain =
+          (p0.snowballTotal - principal) * (1 - frac) + (p1.snowballTotal - principal) * frac
+
+        const isRestSlot = stepIdx === 0
+        const normH = isRestSlot ? 0 : Math.max(0.14, Math.min(1, interpGain / maxVal))
+        const ramp = r === 4 ? 'run' : r >= 2 ? 'ride' : 'hike'
+
+        cells.push({
+          id: `p-${r}-${c}`,
+          row: r,
+          col: c,
+          value: isRestSlot ? 0 : Math.round(principal + interpGain),
+          normHeight: normH,
+          ramp,
+          title: `第${yearProgress.toFixed(1)}年 · ¥${Math.round(principal + interpGain).toLocaleString()}`,
+          subtitle: `纯利池 +¥${Math.round(interpGain).toLocaleString()}`,
+        })
+      }
+    }
+    return cells
+  }, [simResult, principal, years])
+
+  const unrolledPoints = useMemo(
+    () =>
+      simResult.points.map((pt) => ({
+        xLabel: pt.year === 0 ? '起点' : `${pt.year}Y`,
+        value: Math.round(pt.snowballTotal),
+        baseline: Math.round(pt.baselineTotal),
+      })),
+    [simResult.points]
+  )
+
+  const tiers = data.compounding?.tiers || []
+
   return (
-    <div className="space-y-4 pb-4">
-      {/* 1. 复利金盆景 Obsidian 3D 主卡 / 结构图切换 */}
-      <section className="obsidian-bento-card rounded-[28px] p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <span className="obsidian-subtile inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-extrabold text-accent-lime">
-              Lv.{stage.current.level} {stage.current.name}
-            </span>
-            <h2 className="mt-2 text-lg font-black text-obsidian-ink">你的翡翠鎏金复利盆景</h2>
-            <p className="mt-0.5 text-xs text-obsidian-muted">{stage.current.desc}</p>
-          </div>
-
-          <div
-            role="group"
-            aria-label="金树视图切换"
-            className="obsidian-subtile inline-flex shrink-0 items-center gap-1 rounded-full p-1"
-          >
-            <button
-              type="button"
-              onClick={() => setTreeView('3d')}
-              className={`rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors ${
-                treeView === '3d' ? 'bg-accent-lime text-accent-lime-ink' : 'text-obsidian-muted'
-              }`}
-            >
-              3D实景
-            </button>
-            <button
-              type="button"
-              onClick={() => setTreeView('diagram')}
-              className={`rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap transition-colors ${
-                treeView === 'diagram' ? 'bg-accent-lime text-accent-lime-ink' : 'text-obsidian-muted'
-              }`}
-            >
-              结构图
-            </button>
-          </div>
+    <div className="space-y-4 pb-6">
+      {/* 1. Screen Title & Mode Switch */}
+      <section className="flex items-end justify-between gap-2 px-1">
+        <div>
+          <span className="rr-legend block">
+            MONTH IN RELIEF · LV.{stage.current.level} {stage.current.name}
+          </span>
+          <h1 className="rr-screen-title mt-1">复利金树</h1>
         </div>
-
-        {treeView === '3d' ? (
-          <div className="mt-3 grid grid-cols-12 items-center gap-3">
-            <div className="col-span-6 flex items-center justify-center">
-              <img
-                src="./art/tree-bonsai-3d.webp"
-                alt="3D 翡翠鎏金复利金盆景"
-                width={156}
-                height={156}
-                className="art-3d-blend size-36 object-contain select-none"
-              />
-            </div>
-            <div className="col-span-6 space-y-2">
-              <div className="obsidian-subtile rounded-2xl p-2.5">
-                <span className="block text-xs text-obsidian-muted whitespace-nowrap">累计已记利润</span>
-                <strong className="mt-0.5 block text-xl font-black text-accent-lime tabular-nums">
-                  ¥{harvestedYuan.toFixed(2)}
-                </strong>
-              </div>
-              <div className="obsidian-subtile rounded-2xl p-2.5">
-                <span className="block text-xs text-obsidian-muted whitespace-nowrap">稳健护城河本金</span>
-                <strong className="mt-0.5 block text-sm font-black text-obsidian-ink tabular-nums">
-                  ¥{Math.round(activePrincipal).toLocaleString()}
-                </strong>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-3">
-            <CompoundTree harvestedYuan={harvestedYuan} lockedPrincipal={activePrincipal} embedded />
-          </div>
-        )}
-
-        {/* 距下一阶段进度条 */}
-        <div className="mt-3 space-y-1.5 border-t border-obsidian-muted/20 pt-3">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-obsidian-muted">
-              {stage.next ? `距离「${stage.next.name}」还差 ¥${stage.needToNext}` : '已达最高森林阶段'}
-            </span>
-            <span className="text-accent-lime tabular-nums">{stage.progressPct}%</span>
-          </div>
-          <div className="obsidian-subtile h-2.5 w-full overflow-hidden rounded-full">
-            <div
-              className="progress-bar-fill h-full w-full rounded-full"
-              style={{ transform: `scaleX(${Math.max(0.06, stage.progressPct / 100)})` }}
-            />
-          </div>
-        </div>
+        <RibbonSegmentedTabs
+          ariaLabel="金树视图切换"
+          value={treeView}
+          onValueChange={(v) => setTreeView(v as '3d' | 'diagram')}
+          options={[
+            { value: '3d', label: '3D柱阵' },
+            { value: 'diagram', label: '结构图' },
+          ]}
+        />
       </section>
 
-      {/* 2. 动态滚雪球沙盘 */}
-      <div className="frosted-specular-card rounded-[26px] border border-line p-4">
-        <div className="mb-3 flex items-baseline justify-between gap-2">
-          <div>
-            <h3 className="text-base font-black text-ink">{years} 年后雪球总资产</h3>
-            <p className="text-xs text-ink-muted">本金守底仓，纯利润按月滚动复投</p>
-          </div>
-          <div className="text-right">
-            <div className="text-2xl font-black text-emerald-ink tabular-nums">
-              ¥<GlassCounter value={simResult.endTotal} locales="zh-CN" />
-            </div>
-            <div className="text-xs font-extrabold text-amber-ink tabular-nums whitespace-nowrap">
-              比余额宝多赚 +¥{simResult.extraGain.toLocaleString()}
-            </div>
-          </div>
-        </div>
-
-        <SnowballChart points={simResult.points} />
-
-        <div className="mt-4 space-y-3 border-t border-line pt-4">
-          <RangeSlider
-            label="起步稳健本金 (元)"
-            value={principal}
-            onChange={setPrincipal}
-            min={10000}
-            max={100000}
-            step={5000}
-            color="#58cc02"
-            size="sm"
-          />
-          <RangeSlider
-            label="每月薅羊毛与省下立减金 (元)"
-            value={monthlyWool}
-            onChange={setMonthlyWool}
-            min={0}
-            max={500}
-            step={25}
-            color="#f59e0b"
-            size="sm"
-          />
-          <RangeSlider
-            label="每月额外定存 (选填 元)"
-            value={monthlySave}
-            onChange={setMonthlySave}
-            min={0}
-            max={2000}
-            step={200}
-            color="#1cb0f6"
-            size="sm"
-          />
-          <RangeSlider
-            label="坚持复投年数 (年)"
-            value={years}
-            onChange={setYears}
-            min={1}
-            max={15}
-            step={1}
-            color="#10b981"
-            size="sm"
+      {/* 2. Isometric 3D Relief Prisms (Screen 3 Hero) or Structural Tree */}
+      {treeView === '3d' ? (
+        <div className="-mx-2">
+          <ReliefPrisms3D
+            cells={prismCells}
+            dark={dark}
+            colLabels={['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7']}
+            rowLabels={['1Y', '2Y', '3Y', '4Y', `${years}Y`]}
+            peakTitle={`${years}年雪球 ¥${simResult.endTotal.toLocaleString()}`}
+            peakSubtitle={`纯利池 +¥${simResult.profitPoolEnd.toLocaleString()}`}
           />
         </div>
+      ) : (
+        <div className="rr-card">
+          <CompoundTree harvestedYuan={harvestedYuan} lockedPrincipal={activePrincipal} embedded />
+          <p className="mt-2 text-center text-xs text-ink-secondary">{stage.current.desc}</p>
+        </div>
+      )}
 
-        <div className="mt-3 rounded-2xl bg-amber-tint px-3.5 py-2.5 text-xs font-semibold text-amber-ink">
-          {years} 年后独立的「纯利润池」可滚大到{' '}
-          <strong className="font-black tabular-nums">¥{simResult.profitPoolEnd.toLocaleString()}</strong>
+      {/* 3. Three KPI Cards Row (Screen 3 style) */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="rr-tile p-3.5">
+          <span className="rr-legend block text-[9.5px]">累计已记</span>
+          <div className="rr-card-figure mt-1.5 text-[24px]">
+            ¥{harvestedYuan.toFixed(0)}
+          </div>
+          <span className="rr-data-mono mt-1 block text-emerald-ink">
+            {stage.progressPct}% 进度
+          </span>
+        </div>
+
+        <div className="rr-tile p-3.5">
+          <span className="rr-legend block text-[9.5px]">护城河本金</span>
+          <div className="rr-card-figure mt-1.5 text-[22px]">
+            ¥{Math.round(activePrincipal / 1000)}k
+          </div>
+          <span className="rr-data-mono mt-1 block text-ink-secondary">
+            ¥{Math.round(activePrincipal).toLocaleString()}
+          </span>
+        </div>
+
+        <div className="rr-tile p-3.5">
+          <span className="rr-legend block text-[9.5px]">{years}年多赚</span>
+          <div className="rr-card-figure mt-1.5 text-[22px] text-poppy">
+            +¥{Math.round(simResult.extraGain / 1000)}k
+          </div>
+          <span className="rr-data-mono mt-1 block text-ink-secondary">对比余额宝</span>
         </div>
       </div>
 
-      {/* 3. 三层资金漏斗精简执行铁律 */}
-      <div className="space-y-2.5">
-        <h3 className="flex items-center gap-1.5 px-1 text-sm font-black text-ink">
-          <Layers className="size-4 text-emerald-ink" aria-hidden />
-          <span>三层复投铁律</span>
-        </h3>
-        {(data.compounding?.tiers || []).map((tier, idx) => (
-          <div key={idx} className="frosted-specular-card rounded-2xl border border-line p-3.5">
+      {/* 4. BY MOVEMENT / Funnel Allocation Capsule Bar */}
+      <div className="rr-card space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="rr-legend">BY LAYER · 三层复利漏斗配比</span>
+          <span className="rr-data-mono text-ink-muted">¥{principal.toLocaleString()}</span>
+        </div>
+        <div className="flex h-3 w-full gap-1 overflow-hidden rounded-full">
+          <div className="rr-ramp-ride h-full rounded-l-full" style={{ width: '50%' }} />
+          <div className="rr-ramp-hike h-full" style={{ width: '35%' }} />
+          <div className="rr-ramp-run h-full rounded-r-full" style={{ width: '15%' }} />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-ride-high" />
+            <span>底仓守本 50%</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-hike-high" />
+            <span>套利接力 35%</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-run-high" />
+            <span>纯利复投 15%</span>
+          </span>
+        </div>
+      </div>
+
+      {/* 5. Unrolled Snowball Curve + Interactive Sliders */}
+      <UnrolledProfileChart
+        title="SNOWBALL PROFILE · 复利滚雪球剖面"
+        rangeLabel={`${years} 年终点 ¥${simResult.endTotal.toLocaleString()}`}
+        points={unrolledPoints}
+        ramp="hike"
+        dark={dark}
+        valueFormatter={(v) => `¥${(v / 10000).toFixed(1)}万`}
+        baselineLabel="余额宝基准"
+      />
+
+      <div className="rr-card space-y-3.5">
+        <div className="flex items-center justify-between">
+          <span className="rr-legend">SANDBOX · 调节你的复利参数</span>
+          <span className="rr-data-mono text-emerald-ink">
+            纯利池 ¥{simResult.profitPoolEnd.toLocaleString()}
+          </span>
+        </div>
+
+        <RibbonSlider
+          label="起步稳健本金"
+          value={principal}
+          onChange={setPrincipal}
+          min={10000}
+          max={100000}
+          step={5000}
+          unit="元"
+          ramp="hike"
+        />
+        <RibbonSlider
+          label="每月薅羊毛与省下立减金"
+          value={monthlyWool}
+          onChange={setMonthlyWool}
+          min={0}
+          max={500}
+          step={25}
+          unit="元"
+          ramp="run"
+        />
+        <RibbonSlider
+          label="每月额外定存 (选填)"
+          value={monthlySave}
+          onChange={setMonthlySave}
+          min={0}
+          max={2000}
+          step={200}
+          unit="元"
+          ramp="ride"
+        />
+        <RibbonSlider
+          label="坚持复投年数"
+          value={years}
+          onChange={setYears}
+          min={1}
+          max={15}
+          step={1}
+          unit="年"
+          ramp="hike"
+        />
+
+        <div className="rr-well rounded-[16px] px-3.5 py-2.5 text-xs text-ink-secondary">
+          {stage.next
+            ? `距离下一金树阶段「${stage.next.name}」还差 ¥${stage.needToNext}（当前 ${stage.progressPct}%）`
+            : '已达成最高森林阶段，利润池自动复利运转中'}
+        </div>
+      </div>
+
+      {/* 6. Three Compounding Tiers */}
+      <div className="space-y-3 pt-1">
+        <div className="flex items-center gap-1.5 px-1">
+          <Layers className="size-4 text-pine" aria-hidden />
+          <h2 className="rr-outing-name text-[21px]">三层复投铁律</h2>
+        </div>
+        {tiers.map((tier, idx) => (
+          <div key={idx} className="rr-card space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <strong className="text-sm font-black text-ink">
+              <strong className="rr-outing-name text-[19px]">
                 {tier.tier.replace(' · ', ' ')}
               </strong>
-              <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-extrabold text-emerald-ink whitespace-nowrap">
-                {tier.allocation_30k > 0 ? `配 ¥${tier.allocation_30k.toLocaleString()}` : '只投纯利润'}
+              <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-bold text-emerald-ink whitespace-nowrap">
+                {tier.allocation_30k > 0
+                  ? `配 ¥${tier.allocation_30k.toLocaleString()}`
+                  : '只投纯利润'}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">{tier.rule}</p>
+            <p className="text-xs leading-relaxed text-ink-secondary">{tier.rule}</p>
           </div>
         ))}
       </div>

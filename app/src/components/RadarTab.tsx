@@ -1,13 +1,26 @@
 import { useMemo, useState } from 'react'
-import { Building2, Check, ChevronDown, ChevronUp, Clock, Compass, Copy, ExternalLink, HelpCircle, Landmark, RefreshCw, RotateCcw, Shuffle, X } from 'lucide-react'
+import {
+  Building2,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Copy,
+  ExternalLink,
+  Flame,
+  HelpCircle,
+  Landmark,
+  RotateCcw,
+  Shuffle,
+  Sun,
+  Timer,
+  X,
+} from 'lucide-react'
 import { SignalCard } from '@/components/SignalCard'
-import { SignalSheet } from '@/components/SignalSheet'
-import { TacticalArcDial } from '@/components/TacticalArcDial'
 import { TermText, useGlossary } from '@/components/TermDrawer'
-import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { GlassCounter } from '@/components/liquid-glass/glass-counter'
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
-import { toast } from '@/components/liquid-glass/glass-toast'
+import { RibbonSegmentedTabs, toast } from '@/components/ribbon/RibbonPrimitives'
+import { RibbonPlinth3D } from '@/components/ribbon/RibbonPlinth3D'
+import { resolveSignalRamp } from '@/components/ribbon/colorRamps'
 import { QUICK_BEGINNER_TERM_IDS, getTermById } from '@/lib/glossary'
 import { getNextRefreshInfo, getTreeStageInfo } from '@/lib/storage'
 import type { BankItem, BrokerGuide, DailyData, Signal, UserLocalState } from '@/types/radar'
@@ -16,29 +29,27 @@ interface Props {
   data: DailyData
   brokers: BrokerGuide[]
   userState: UserLocalState
-  onConfirmSignal: (signal: Signal) => void
+  dark?: boolean
+  onSelectSignal: (signal: Signal) => void
   onUndoSignal: (signalId: string) => void
   onUpdateBankStatus: (bankId: string, status: 'todo' | 'enrolled' | 'done') => void
-  onRefreshNow: () => Promise<void>
 }
 
 export function RadarTab({
   data,
   brokers,
   userState,
-  onConfirmSignal,
+  dark = false,
+  onSelectSignal,
   onUndoSignal,
   onUpdateBankStatus,
-  onRefreshNow,
 }: Props) {
   const { openTerm } = useGlossary()
   const [filterMode, setFilterMode] = useState<'all' | 'green'>('all')
   const [showDoneSignals, setShowDoneSignals] = useState(false)
-  const [selectedSignal, setSelectedSignal] = useState<Signal | null>(null)
   const [selectedBank, setSelectedBank] = useState<BankItem | null>(null)
   const [expandedDiscoveryId, setExpandedDiscoveryId] = useState<string | null>(null)
   const [discoverySeed, setDiscoverySeed] = useState(0)
-  const [refreshing, setRefreshing] = useState(false)
 
   const refreshInfo = useMemo(() => getNextRefreshInfo(), [])
   const signals = data.signals || []
@@ -77,6 +88,44 @@ export function RadarTab({
 
   const treeStage = useMemo(() => getTreeStageInfo(totalHarvested), [totalHarvested])
 
+  const topSignal = useMemo(() => {
+    const pool = greenSignals.length > 0 ? greenSignals : activeSignals
+    return [...pool].sort((a, b) => (b.net_per_10k || 0) - (a.net_per_10k || 0))[0] || null
+  }, [greenSignals, activeSignals])
+
+  const ribbonPoints = useMemo(() => {
+    const source = activeSignals.length > 0 ? activeSignals : signals
+    if (source.length === 0) return []
+    const maxNet = Math.max(80, ...source.map((s) => Number(s.net_per_10k) || 25))
+    return source.map((s) => ({
+      height: Math.max(0.22, Math.min(1, (Number(s.net_per_10k) || 25) / maxNet)),
+      label: s.title,
+      ramp: resolveSignalRamp(s.category, s.light),
+    }))
+  }, [activeSignals, signals])
+
+  const weekStrip = useMemo(() => {
+    const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+    const today = new Date()
+    const jsDay = today.getDay()
+    const todayIdx = jsDay === 0 ? 6 : jsDay - 1
+    return labels.map((lbl, idx) => {
+      const dateObj = new Date(today)
+      dateObj.setDate(today.getDate() - (todayIdx - idx))
+      const dayNum = dateObj.getDate()
+      const isToday = idx === todayIdx
+      const isPast = idx < todayIdx
+      const fillRatio = isToday
+        ? Math.min(1, Math.max(0.35, (greenSignals.length + 1) / 5))
+        : isPast
+        ? [0.65, 0.42, 0.86, 0.3, 0.74, 0.55, 0.48][idx]
+        : 0
+      const rampCls =
+        idx % 3 === 0 ? 'rr-ramp-run' : idx % 3 === 1 ? 'rr-ramp-hike' : 'rr-ramp-ride'
+      return { lbl, dayNum, isToday, fillRatio, rampCls }
+    })
+  }, [greenSignals.length])
+
   const shownSignals = useMemo(
     () => (filterMode === 'green' ? greenSignals : activeSignals),
     [filterMode, greenSignals, activeSignals]
@@ -97,18 +146,6 @@ export function RadarTab({
     return [...raw.slice(offset), ...raw.slice(0, offset)]
   }, [data.discovery_feed, discoverySeed])
 
-  const handleRefresh = async () => {
-    setRefreshing(true)
-    try {
-      await onRefreshNow()
-      toast.success('已同步最新早晚班次数据', {
-        description: `更新于 ${data.meta.updated_at}`,
-      })
-    } finally {
-      setRefreshing(false)
-    }
-  }
-
   const handleCopyKeyword = async (kw: string, appName: string) => {
     try {
       await navigator.clipboard.writeText(kw)
@@ -121,96 +158,124 @@ export function RadarTab({
   const verdict = data.hero_verdict || data.meta.morning_headline
 
   return (
-    <div className="space-y-4 pb-4">
-      {/* 1. 顶尖设计榜风格：Obsidian 战术主卡 + Radial 硬件弧表 + Nano Banana 3D 罗盘主视觉 */}
-      <section className="obsidian-bento-card relative overflow-hidden rounded-[28px] p-4">
-        {/* 顶栏：双班次倒计时胶囊 + 同步按钮 */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="obsidian-subtile inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold text-obsidian-ink">
-            <span className="size-2 rounded-full bg-accent-lime" aria-hidden />
-            <Clock className="size-3.5 text-accent-lime" aria-hidden />
-            <span className="tabular-nums">
-              距{refreshInfo.nextSlotLabel}刷新 {refreshInfo.countdownText}
-            </span>
+    <div className="space-y-4 pb-6">
+      {/* 1. Today Header (Ribbon Relief Screen 1 rhythm) */}
+      <section className="px-1">
+        <span className="rr-legend block">
+          {data.meta.updated_date} · {data.meta.weekday_cn} · 距{refreshInfo.nextSlotLabel}{' '}
+          {refreshInfo.countdownText}
+        </span>
+        <h1 className="rr-screen-title mt-1 text-[34px]">今日拾金作战盘</h1>
+      </section>
+
+      {/* 2. Edge-to-edge 3D Survey Plinth & Relief Ribbon Hero */}
+      <div className="-mx-[18px]">
+        <RibbonPlinth3D
+          points={ribbonPoints}
+          ramp={topSignal ? resolveSignalRamp(topSignal.category, topSignal.light) : 'run'}
+          dark={dark}
+          variant="hero"
+          flagTitle={topSignal ? topSignal.title : '今日作战'}
+          flagSubtitle={
+            topSignal?.net_per_10k
+              ? `¥${topSignal.net_per_10k.toFixed(1)}/万 · ${topSignal.code}`
+              : topSignal?.code || 'STANDARD ¥10,000'
+          }
+          trailheadCaption={`BASE UNIT · ¥${(data.meta.base_calc_amount || 10000).toLocaleString()}`}
+        />
+      </div>
+
+      {/* 3. Hero Figure Block (104pt Condensed Pine Figure + Right Stacked Metrics) */}
+      <section className="px-1 pt-1">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="rr-ramp-run inline-block h-[4px] w-4 rounded-full" aria-hidden />
+              <span className="rr-legend">绿灯每万合计 · 可立即执行</span>
+            </div>
+            <div className="mt-1 flex items-baseline">
+              <span className="rr-hero-figure">¥{greenNetSum}</span>
+              <span className="ml-1.5 text-sm font-bold text-ink-secondary">/万</span>
+            </div>
+          </div>
+
+          <div className="shrink-0 space-y-2 pb-1 text-right">
+            <div className="flex items-center justify-end gap-2">
+              <span className="rr-metric-figure">{greenSignals.length} 项</span>
+              <Flame className="size-3.5 text-poppy" aria-hidden />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <span className="rr-metric-figure">{userState.streakDays} 天</span>
+              <Timer className="size-3.5 text-ink-secondary" aria-hidden />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <span className="rr-metric-figure">¥{totalHarvested.toFixed(0)}</span>
+              <span className="rr-legend text-[9px]">{treeStage.current.name.replace('阶段', '')}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Single Conditions Strip Card */}
+        <div className="rr-card mt-3.5 flex items-start gap-3">
+          <span className="rr-well flex size-9 shrink-0 items-center justify-center rounded-full text-poppy">
+            <Sun className="size-4" aria-hidden />
           </span>
-
-          <button
-            type="button"
-            disabled={refreshing}
-            onClick={handleRefresh}
-            className="obsidian-subtile inline-flex min-h-[30px] items-center gap-1.5 rounded-full px-3 text-xs font-extrabold text-obsidian-ink whitespace-nowrap active:scale-95"
-          >
-            <RefreshCw className={`size-3 text-accent-lime ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
-            <span>{refreshing ? '同步中' : '刷新'}</span>
-          </button>
-        </div>
-
-        {/* 一句话今日作战指令 */}
-        <p className="mt-3 text-sm leading-snug font-bold text-obsidian-ink">
-          <TermText text={verdict} />
-        </p>
-        {data.crawl4ai_intel?.enabled && (
-          <p className="mt-1 text-xs font-semibold text-obsidian-muted">
-            双引擎抓取已核验 {data.crawl4ai_intel.sources_checked} 项官方公告（{data.crawl4ai_intel.engine}）
-          </p>
-        )}
-
-        {/* 中央双栏视觉舞台：左精密弧表 + 右 Nano Banana 3D 翡翠鎏金罗盘 */}
-        <div className="mt-3 grid grid-cols-2 items-center gap-2 py-1">
-          <div className="flex justify-center">
-            <TacticalArcDial value={greenNetSum} maxTarget={300} label="绿灯每万净赚" />
-          </div>
-          <div className="flex items-center justify-center">
-            <img
-              src="./art/hero-radar-3d.webp"
-              alt="翡翠鎏金套利战术罗盘 3D 主视觉"
-              width={128}
-              height={128}
-              className="art-3d-blend size-28 object-contain select-none sm:size-32"
-            />
-          </div>
-        </div>
-
-        {/* 底部 3 格毛玻璃子卡片 Bento 行 */}
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
-            <span className="block text-xs text-obsidian-muted">今日绿灯</span>
-            <div className="mt-0.5 text-lg font-black text-accent-lime tabular-nums">
-              <GlassCounter value={greenSignals.length} locales="zh-CN" />
-              <span className="ml-0.5 text-xs font-bold">个</span>
-            </div>
-          </div>
-          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
-            <span className="block text-xs text-obsidian-muted">标准单元</span>
-            <div className="mt-0.5 text-sm font-black text-obsidian-ink tabular-nums">
-              ¥10,000
-            </div>
-            <span className="block text-xs font-semibold text-accent-tungsten tabular-nums">
-              连胜 {userState.streakDays} 天
-            </span>
-          </div>
-          <div className="obsidian-subtile rounded-2xl px-2.5 py-2">
-            <span className="block text-xs text-obsidian-muted">复利金树</span>
-            <div className="mt-0.5 truncate text-sm font-black text-obsidian-ink">
-              {treeStage.current.name.replace('阶段', '')}
-            </div>
-            <span className="block text-xs font-semibold text-accent-lime tabular-nums">
-              已记 ¥{totalHarvested.toFixed(0)}
-            </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] leading-snug font-semibold text-ink">
+              <TermText text={verdict} />
+            </p>
+            {data.crawl4ai_intel?.enabled && (
+              <p className="mt-1 text-[11.5px] text-ink-secondary">
+                双引擎核验 {data.crawl4ai_intel.sources_checked} 项官方公告 · 每日 08:00 / 20:00 同步
+              </p>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 2. 不懂名词？点一下 10 秒看懂（镜面毛玻璃速查胶囊条） */}
-      <div className="frosted-specular-card rounded-[24px] border border-line px-3.5 py-3">
+      {/* 5. 7-Day Activity Strip (Logbook Screen 2 motif) */}
+      <section className="rr-card flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="rr-card-figure text-[28px]">
+            {userState.streakDays} <span className="text-xs font-semibold text-ink-secondary">天连胜</span>
+          </div>
+          <span className="rr-legend mt-1 block">WEEK STRIP · 每日签到</span>
+        </div>
+
+        <div className="flex items-end gap-2.5">
+          {weekStrip.map((d, i) => (
+            <div key={i} className="flex flex-col items-center gap-1">
+              <div className="rr-well relative h-[40px] w-[9px] overflow-hidden rounded-full">
+                {d.fillRatio > 0 && (
+                  <div
+                    className={`absolute inset-x-0 bottom-0 rounded-full ${d.rampCls}`}
+                    style={{ height: `${Math.round(d.fillRatio * 100)}%` }}
+                  />
+                )}
+              </div>
+              <span className="rr-font-mono text-[9px] font-semibold text-ink-muted">{d.lbl}</span>
+              <span
+                className={`rr-font-mono flex size-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                  d.isToday ? 'bg-pine text-ink-inverse' : 'text-ink-secondary'
+                }`}
+              >
+                {d.dayNum}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. Quick Glossary Strip */}
+      <div className="rr-card space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-black text-ink">
+          <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
             <HelpCircle className="size-3.5 shrink-0 text-emerald-ink" aria-hidden />
             <span>不懂术语？点一下 10 秒看懂人话</span>
           </span>
-          <span className="text-xs font-semibold text-ink-muted">带虚线词汇均可点</span>
+          <span className="rr-legend text-[9px]">TAP TERMS</span>
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {QUICK_BEGINNER_TERM_IDS.map((termId) => {
             const entry = getTermById(termId)
             if (!entry) return null
@@ -219,7 +284,7 @@ export function RadarTab({
                 key={entry.id}
                 type="button"
                 onClick={() => openTerm(entry.id)}
-                className="inline-flex min-h-[34px] items-center rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-extrabold text-emerald-ink transition-colors hover:bg-emerald-tint whitespace-nowrap"
+                className="rr-well inline-flex min-h-[32px] items-center rounded-full px-3 text-xs font-bold text-pine transition-colors hover:opacity-80 whitespace-nowrap"
               >
                 {entry.term.split(' ')[0]}
               </button>
@@ -228,31 +293,32 @@ export function RadarTab({
         </div>
       </div>
 
-      {/* 3. 红绿灯过滤切换 */}
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-black text-ink">今日红绿灯作战卡</h2>
-        <GlassTabs
-          aria-label="信号灯筛选"
-          size="sm"
+      {/* 7. Signal Filter Header */}
+      <div className="flex items-center justify-between gap-2 px-1 pt-1">
+        <div>
+          <span className="rr-legend block">LOGBOOK · SIGNALS</span>
+          <h2 className="rr-outing-name text-[24px]">今日作战信号</h2>
+        </div>
+        <RibbonSegmentedTabs
+          ariaLabel="信号灯筛选"
           value={filterMode}
           onValueChange={(v) => setFilterMode(v as 'all' | 'green')}
-          highlightClassName="bg-dock-active"
           options={[
             { value: 'all', label: `全部 (${activeSignals.length})` },
-            { value: 'green', label: `只看绿灯 (${greenSignals.length})` },
+            { value: 'green', label: `绿灯 (${greenSignals.length})` },
           ]}
         />
       </div>
 
-      {/* 4. 信号卡列表（混合色调 Bento 分层） */}
+      {/* 8. Signal Cards List */}
       {shownSignals.length === 0 ? (
-        <div className="frosted-specular-card rounded-3xl border border-line p-5 text-center">
-          <p className="text-sm font-bold text-ink">
+        <div className="rr-card py-7 text-center">
+          <p className="rr-outing-name text-[20px]">
             {filterMode === 'green'
               ? '当前绿灯机会已全部确认完毕'
               : '今日作战卡已全部确认并记入台账'}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1.5 text-xs text-ink-secondary">
             {doneSignalItems.length > 0
               ? '已完成卡片已自动隐藏，可在下方随时点开恢复显示。'
               : '点击「全部」可查看黄灯现金停泊工具与红灯暂停申购提示。'}
@@ -260,33 +326,40 @@ export function RadarTab({
         </div>
       ) : filterMode === 'green' ? (
         <div className="space-y-3">
-          {shownSignals.map((sig) => (
+          {shownSignals.map((sig, idx) => (
             <SignalCard
               key={sig.id}
               signal={sig}
               isDone={false}
-              onSelect={setSelectedSignal}
+              dark={dark}
+              index={idx}
+              onSelect={onSelectSignal}
             />
           ))}
         </div>
       ) : (
         <div className="space-y-4">
           {[
-            { light: 'green' as const, label: '绿灯 · 今日可直接动手', cls: 'text-emerald-ink' },
-            { light: 'yellow' as const, label: '黄灯 · 观察窗口与日常备用', cls: 'text-amber-ink' },
-            { light: 'red' as const, label: '红灯 · 今日关闭千万别乱买', cls: 'text-rose-ink' },
+            { light: 'green' as const, label: 'RUN · 绿灯可执行机会', dot: 'rr-ramp-run' },
+            { light: 'yellow' as const, label: 'RIDE · 黄灯现金停泊与备选', dot: 'rr-ramp-ride' },
+            { light: 'red' as const, label: 'HOLD · 红灯关闭切勿盲买', dot: 'bg-ink-muted' },
           ].map((lane) => {
             const laneItems = shownSignals.filter((s) => s.light === lane.light)
             if (laneItems.length === 0) return null
             return (
-              <div key={lane.light} className="space-y-2.5">
-                <span className={`block px-1 text-xs font-black ${lane.cls}`}>{lane.label}</span>
-                {laneItems.map((sig) => (
+              <div key={lane.light} className="space-y-3">
+                <div className="flex items-center gap-2 px-1">
+                  <span className={`size-2 rounded-full ${lane.dot}`} aria-hidden />
+                  <span className="rr-legend">{lane.label}</span>
+                </div>
+                {laneItems.map((sig, idx) => (
                   <SignalCard
                     key={sig.id}
                     signal={sig}
                     isDone={false}
-                    onSelect={setSelectedSignal}
+                    dark={dark}
+                    index={idx}
+                    onSelect={onSelectSignal}
                   />
                 ))}
               </div>
@@ -295,18 +368,18 @@ export function RadarTab({
         </div>
       )}
 
-      {/* 已确认并自动隐藏的作战卡（支持随时恢复显示） */}
+      {/* Done & Auto-hidden Signals */}
       {doneSignalItems.length > 0 && (
-        <div className="frosted-specular-card rounded-2xl border border-line px-3.5 py-2.5">
+        <div className="rr-card">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-extrabold text-ink-secondary">
+            <span className="flex items-center gap-1.5 text-xs font-bold text-ink-secondary">
               <Check className="size-3.5 shrink-0 text-emerald-ink" aria-hidden />
               <span>已完成并隐藏 {doneSignalItems.length} 项作战卡</span>
             </span>
             <button
               type="button"
               onClick={() => setShowDoneSignals((prev) => !prev)}
-              className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-bold text-ink whitespace-nowrap"
+              className="rr-well inline-flex min-h-[28px] items-center gap-1 rounded-full px-3 text-xs font-bold text-ink whitespace-nowrap"
             >
               <span>{showDoneSignals ? '收起' : '查看'}</span>
               {showDoneSignals ? (
@@ -317,15 +390,15 @@ export function RadarTab({
             </button>
           </div>
           {showDoneSignals && (
-            <div className="mt-2.5 space-y-2 border-t border-line pt-2.5">
+            <div className="mt-3 space-y-2 border-t border-hairline pt-3">
               {doneSignalItems.map((sig) => (
                 <div
                   key={sig.id}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-surface-subtle px-3 py-2"
+                  className="rr-well flex items-center justify-between gap-2 rounded-[14px] px-3 py-2"
                 >
                   <button
                     type="button"
-                    onClick={() => setSelectedSignal(sig)}
+                    onClick={() => onSelectSignal(sig)}
                     className="min-w-0 truncate text-left text-xs font-bold text-ink hover:underline"
                   >
                     {sig.title}
@@ -333,7 +406,7 @@ export function RadarTab({
                   <button
                     type="button"
                     onClick={() => onUndoSignal(sig.id)}
-                    className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-bold text-emerald-ink whitespace-nowrap"
+                    className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full bg-surface px-2.5 text-xs font-bold text-pine whitespace-nowrap"
                   >
                     <RotateCcw className="size-3" aria-hidden />
                     <span>恢复显示</span>
@@ -345,23 +418,23 @@ export function RadarTab({
         </div>
       )}
 
-      {/* 不知道去哪开户的直达按钮 */}
+      {/* 3-Broker Relay Guide Banner */}
       {brokers.length > 0 && (
         <div
           onClick={() => {
             const newcomer = signals.find((s) => s.category === '券商新客') || signals[0]
-            if (newcomer) setSelectedSignal(newcomer)
+            if (newcomer) onSelectSignal(newcomer)
           }}
-          className="frosted-specular-card flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-emerald-ink/25 px-3.5 py-2.5 text-left transition-transform active:scale-[0.99]"
+          className="rr-card rr-card-interactive flex cursor-pointer items-center justify-between gap-3"
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Building2 className="size-4.5 shrink-0 text-emerald-ink" aria-hidden />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="rr-well flex size-10 shrink-0 items-center justify-center rounded-full text-pine">
+              <Building2 className="size-4.5" aria-hidden />
+            </span>
             <div className="min-w-0">
-              <div className="text-xs font-black text-emerald-ink">
-                查看你的 3 户接力专属方案与官方热线
-              </div>
-              <div className="mt-0.5 truncate text-xs text-ink-secondary">
-                中金财富/华泰/银河 · 已按你的3万元定制3户黄金接力路线
+              <div className="text-xs font-bold text-ink">查看你的 3 户接力专属方案与热线</div>
+              <div className="mt-0.5 truncate text-[11.5px] text-ink-secondary">
+                中金财富 / 华泰 / 银河 · 3 万元定制路线
               </div>
             </div>
           </div>
@@ -370,82 +443,75 @@ export function RadarTab({
             onClick={(e) => {
               e.stopPropagation()
               const newcomer = signals.find((s) => s.category === '券商新客') || signals[0]
-              if (newcomer) setSelectedSignal(newcomer)
+              if (newcomer) onSelectSignal(newcomer)
             }}
-            className="bento-cta-go shrink-0 rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap"
+            className="shrink-0 rounded-full bg-pine px-3.5 py-1.5 text-xs font-bold text-ink-inverse whitespace-nowrap"
           >
             查看攻略
           </button>
         </div>
       )}
 
-      {/* 4.5 每日全网随机奇遇 · 超出常规渠道的低风险新机会 */}
+      {/* 9. Daily Cross-web Random Discovery Feed */}
       {data.discovery_feed && discoveryItems.length > 0 && (
-        <section className="space-y-2.5 pt-1">
-          <div className="flex items-center justify-between gap-2">
+        <section className="space-y-3 pt-2">
+          <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h2 className="flex items-center gap-1.5 text-base font-black text-ink">
-                <Compass className="size-4 text-emerald-ink" aria-hidden />
-                <span>全网随机奇遇 · 新机会雷达</span>
-              </h2>
-              <p className="mt-0.5 text-xs text-ink-muted">
-                {data.discovery_feed.shift_label}已随机巡检：{(data.discovery_feed.explored_angles || []).join(' · ')}
-              </p>
+              <span className="rr-legend flex items-center gap-1.5">
+                <Compass className="size-3 text-ink-secondary" aria-hidden />
+                <span>DISCOVERY · {data.discovery_feed.shift_label}</span>
+              </span>
+              <h2 className="rr-outing-name mt-0.5 text-[22px]">全网随机奇遇</h2>
             </div>
             {discoveryItems.length > 1 && (
               <button
                 type="button"
                 onClick={() => setDiscoverySeed((n) => n + 1)}
-                className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-extrabold text-ink whitespace-nowrap active:scale-95"
+                className="rr-well inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full px-3 text-xs font-bold text-ink whitespace-nowrap active:scale-95"
               >
-                <Shuffle className="size-3 text-emerald-ink" aria-hidden />
+                <Shuffle className="size-3 text-pine" aria-hidden />
                 <span>换条看</span>
               </button>
             )}
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {discoveryItems.map((item) => {
               const isExpanded = expandedDiscoveryId === item.id
               return (
-                <article
-                  key={item.id}
-                  className="frosted-specular-card rounded-[22px] border border-line p-3.5"
-                >
+                <article key={item.id} className="rr-card space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-extrabold text-emerald-ink whitespace-nowrap">
+                      <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-[11px] font-bold text-emerald-ink whitespace-nowrap">
                         {item.angle}
                       </span>
-                      <span className="rounded-full bg-amber-tint px-2 py-0.5 text-xs font-bold text-amber-ink whitespace-nowrap">
+                      <span className="rounded-full bg-sky-tint px-2.5 py-0.5 text-[11px] font-bold text-sky-ink whitespace-nowrap">
                         {item.risk_tag}
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-ink-muted tabular-nums">
-                      {item.capital_fit}
-                    </span>
+                    <span className="rr-data-mono text-ink-muted">{item.capital_fit}</span>
                   </div>
 
-                  <h3 className="mt-2 text-sm font-black text-ink">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                  <h3 className="rr-outing-name text-[19px]">{item.title}</h3>
+                  <p className="text-xs leading-relaxed text-ink-secondary">
                     <TermText text={item.action_summary} />
                   </p>
 
                   {isExpanded && (
-                    <div className="mt-2.5 space-y-2 border-t border-line pt-2.5 text-xs">
-                      <div className="rounded-xl bg-surface-subtle p-2.5 leading-relaxed text-ink">
-                        <strong className="text-emerald-ink">怎么操作：</strong>
+                    <div className="space-y-2 border-t border-hairline pt-2.5 text-xs">
+                      <div className="rr-well rounded-[14px] p-3 leading-relaxed text-ink">
+                        <strong className="text-pine">怎么操作：</strong>
                         <TermText text={item.how_to} />
                       </div>
-                      <div className="rounded-xl bg-amber-tint p-2.5 leading-relaxed text-amber-ink">
+                      <div className="rounded-[14px] bg-amber-tint p-3 leading-relaxed text-amber-ink">
                         <strong>风控红线：</strong>
                         <span>{item.caution}</span>
                       </div>
                     </div>
                   )}
 
-                  <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-bold text-emerald-ink tabular-nums">
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="rr-data-mono truncate font-semibold text-emerald-ink">
                       {item.benefit_hint}
                     </span>
                     <div className="flex shrink-0 items-center gap-1.5">
@@ -454,18 +520,18 @@ export function RadarTab({
                           href={item.source_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-line-strong bg-surface-solid px-2.5 text-xs font-bold text-ink-secondary whitespace-nowrap"
+                          className="rr-well inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 text-xs font-bold text-ink-secondary whitespace-nowrap"
                         >
                           <ExternalLink className="size-3" aria-hidden />
-                          <span>出处核实</span>
+                          <span>核实</span>
                         </a>
                       )}
                       <button
                         type="button"
                         onClick={() => setExpandedDiscoveryId(isExpanded ? null : item.id)}
-                        className="bento-cta-go inline-flex min-h-[28px] items-center rounded-full px-2.5 text-xs font-extrabold whitespace-nowrap"
+                        className="inline-flex min-h-[30px] items-center rounded-full bg-pine px-3 text-xs font-bold text-ink-inverse whitespace-nowrap"
                       >
-                        {isExpanded ? '收起攻略' : '看操作'}
+                        {isExpanded ? '收起' : '看操作'}
                       </button>
                     </div>
                   </div>
@@ -476,19 +542,22 @@ export function RadarTab({
         </section>
       )}
 
-      {/* 5. 8 家银行卡紧凑 Bento 网格 */}
-      <section className="pt-2">
-        <div className="mb-2.5 flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 text-base font-black text-ink">
-            <Landmark className="size-4 text-emerald-ink" aria-hidden />
-            <span>你的 8 张银行卡月度巡检</span>
-          </h2>
-          <span className="rounded-full bg-amber-tint px-2.5 py-0.5 text-xs font-bold text-amber-ink tabular-nums">
+      {/* 10. 8 Bank Cards Monthly Check */}
+      <section className="space-y-3 pt-2">
+        <div className="flex items-center justify-between px-1">
+          <div>
+            <span className="rr-legend flex items-center gap-1.5">
+              <Landmark className="size-3 text-ink-secondary" aria-hidden />
+              <span>BANK CHECK · 月度巡检</span>
+            </span>
+            <h2 className="rr-outing-name mt-0.5 text-[22px]">你的 8 张银行卡</h2>
+          </div>
+          <span className="rr-data-mono rounded-full bg-surface px-3 py-1 font-bold text-pine" style={{ boxShadow: 'var(--rr-shadow-card)' }}>
             已检 {checkedBankCount} / {(data.user_banks || []).length}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-3">
           {(data.user_banks || []).map((bank) => {
             const st = userState.bankStatuses[bank.id] || 'todo'
             return (
@@ -496,27 +565,21 @@ export function RadarTab({
                 key={bank.id}
                 type="button"
                 onClick={() => setSelectedBank(bank)}
-                className={`frosted-specular-card flex min-h-[68px] items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 text-left transition-transform active:scale-[0.98] ${
-                  st === 'done'
-                    ? 'border-duo-green'
-                    : st === 'enrolled'
-                    ? 'border-duo-gold'
-                    : 'border-line'
-                }`}
+                className="rr-tile rr-card-interactive flex min-h-[76px] items-center justify-between gap-2 p-3.5 text-left"
               >
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-black text-ink">{bank.name}</div>
-                  <div className="mt-0.5 text-xs font-semibold text-emerald-ink tabular-nums">
-                    约 ¥{bank.est_per_10k_min}至{bank.est_per_10k_max}
+                  <div className="truncate text-sm font-bold text-ink">{bank.name}</div>
+                  <div className="rr-data-mono mt-1 text-emerald-ink">
+                    ¥{bank.est_per_10k_min}–{bank.est_per_10k_max}
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold ${
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
                     st === 'done'
                       ? 'bg-emerald-tint text-emerald-ink'
                       : st === 'enrolled'
-                      ? 'bg-amber-tint text-amber-ink'
-                      : 'bg-surface-subtle text-ink-muted'
+                      ? 'bg-sky-tint text-sky-ink'
+                      : 'rr-well text-ink-muted'
                   }`}
                 >
                   {st === 'done' ? '已领' : st === 'enrolled' ? '已报' : '去查'}
@@ -527,20 +590,10 @@ export function RadarTab({
         </div>
       </section>
 
-      {/* 信号详情底部抽屉 */}
-      <SignalSheet
-        signal={selectedSignal}
-        lofItems={data.lof_arbitrage || []}
-        brokers={brokers}
-        isDone={selectedSignal ? userState.doneSignals.includes(selectedSignal.id) : false}
-        onClose={() => setSelectedSignal(null)}
-        onConfirmOrder={onConfirmSignal}
-      />
-
-      {/* 银行详情底部抽屉 */}
+      {/* Bank Detail Modal */}
       {selectedBank && (
         <div
-          className="modal-scrim fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center"
+          className="rr-modal-scrim fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="bank-sheet-title"
@@ -548,13 +601,14 @@ export function RadarTab({
             if (e.target === e.currentTarget) setSelectedBank(null)
           }}
         >
-          <div className="max-h-[85dvh] w-full max-w-[420px] space-y-3.5 overflow-y-auto rounded-[28px] border border-line-strong bg-surface-solid p-5 shadow-modal">
+          <div
+            className="max-h-[85dvh] w-full max-w-[402px] space-y-3.5 overflow-y-auto rounded-[24px] bg-surface p-5"
+            style={{ boxShadow: 'var(--rr-shadow-modal)' }}
+          >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-bold text-emerald-ink">
-                  {selectedBank.app_name}
-                </span>
-                <h3 id="bank-sheet-title" className="mt-2 text-lg font-black text-ink">
+                <span className="rr-legend">{selectedBank.app_name}</span>
+                <h3 id="bank-sheet-title" className="rr-outing-name mt-0.5">
                   {selectedBank.name}月度巡检
                 </h3>
               </div>
@@ -562,32 +616,30 @@ export function RadarTab({
                 type="button"
                 onClick={() => setSelectedBank(null)}
                 aria-label="关闭银行弹窗"
-                className="flex size-10 items-center justify-center rounded-full bg-surface-subtle text-ink-secondary"
+                className="rr-btn-circle"
               >
-                <X className="size-4.5" aria-hidden />
+                <X className="size-4" aria-hidden />
               </button>
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-bold text-ink-muted">点一下复制搜索词：</span>
+              <span className="rr-legend block">点一下复制搜索词</span>
               <div className="flex flex-wrap gap-2">
                 {selectedBank.search_keywords.map((kw) => (
-                  <GlassButton
+                  <button
                     key={kw}
-                    size="sm"
-                    material="tinted"
-                    className="bg-jade-deep text-on-brand"
-                    icon={<Copy aria-hidden />}
-                    iconPosition="start"
+                    type="button"
                     onClick={() => handleCopyKeyword(kw, selectedBank.app_name)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-pine px-3 text-xs font-bold text-ink-inverse"
                   >
-                    {kw}
-                  </GlassButton>
+                    <Copy className="size-3" aria-hidden />
+                    <span>{kw}</span>
+                  </button>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-surface-subtle p-3 text-xs text-ink-secondary">
+            <div className="rr-well rounded-[16px] p-3 text-xs text-ink-secondary">
               <strong className="text-ink">计入资产范围：</strong>
               {selectedBank.asset_scope}
             </div>
@@ -595,7 +647,7 @@ export function RadarTab({
             <ol className="space-y-2">
               {selectedBank.steps.map((s, i) => (
                 <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-ink">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-duo-green text-xs font-black text-on-duo">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-pine text-[11px] font-bold text-ink-inverse">
                     {i + 1}
                   </span>
                   <span>{s}</span>
@@ -603,7 +655,7 @@ export function RadarTab({
               ))}
             </ol>
 
-            <div className="rounded-2xl bg-amber-tint p-3 text-xs leading-relaxed text-amber-ink">
+            <div className="rounded-[16px] bg-amber-tint p-3 text-xs leading-relaxed text-amber-ink">
               <strong>防坑提醒：</strong>
               {selectedBank.pitfall}
             </div>
@@ -625,13 +677,11 @@ export function RadarTab({
                       onUpdateBankStatus(selectedBank.id, opt.v)
                       setSelectedBank(null)
                     }}
-                    className={`flex min-h-[42px] items-center justify-center gap-1 rounded-xl text-xs font-extrabold ${
-                      active
-                        ? 'bg-duo-green text-on-duo'
-                        : 'border border-line-strong bg-surface-subtle text-ink'
+                    className={`flex min-h-[42px] items-center justify-center gap-1 rounded-full text-xs font-bold ${
+                      active ? 'bg-pine text-ink-inverse' : 'rr-well text-ink'
                     }`}
                   >
-                    {active && <Check className="size-3.5 stroke-[3]" aria-hidden />}
+                    {active && <Check className="size-3.5 stroke-[2.6]" aria-hidden />}
                     <span>{opt.label}</span>
                   </button>
                 )

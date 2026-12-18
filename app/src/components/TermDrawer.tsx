@@ -97,7 +97,7 @@ export function TermDrawer() {
 
   return (
     <div
-      className="modal-scrim fixed inset-0 z-[60] flex items-end justify-center p-3 sm:items-center"
+      className="rr-modal-scrim fixed inset-0 z-[75] flex items-end justify-center p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="term-drawer-title"
@@ -105,15 +105,18 @@ export function TermDrawer() {
         if (e.target === e.currentTarget) closeTerm()
       }}
     >
-      <div className="max-h-[86dvh] w-full max-w-[420px] space-y-3.5 overflow-y-auto rounded-[28px] border border-line-strong bg-surface-solid p-5 shadow-modal">
-        {/* 头部标题 + 关闭 */}
+      <div
+        className="max-h-[86dvh] w-full max-w-[402px] space-y-3.5 overflow-y-auto rounded-[24px] bg-surface p-5"
+        style={{ boxShadow: 'var(--rr-shadow-modal)' }}
+      >
+        {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-tint px-2.5 py-0.5 text-xs font-extrabold text-emerald-ink">
+            <span className="rr-legend inline-flex items-center gap-1 text-emerald-ink">
               <BookOpen className="size-3" aria-hidden />
-              <span>{activeTerm.category} · 10秒人话翻译</span>
+              <span>{activeTerm.category} · 10秒人话</span>
             </span>
-            <h3 id="term-drawer-title" className="mt-2 text-lg font-black text-ink">
+            <h3 id="term-drawer-title" className="rr-outing-name mt-1">
               {activeTerm.term}
             </h3>
           </div>
@@ -122,39 +125,39 @@ export function TermDrawer() {
             type="button"
             onClick={closeTerm}
             aria-label="关闭名词解释"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-subtle text-ink-secondary"
+            className="rr-btn-circle shrink-0"
           >
-            <X className="size-4.5" aria-hidden />
+            <X className="size-4" aria-hidden />
           </button>
         </div>
 
-        {/* 一句话说清楚 */}
-        <div className="rounded-2xl border border-line bg-surface-subtle p-3.5">
-          <span className="block text-xs font-extrabold text-ink-muted">到底是什么？</span>
-          <p className="mt-1 text-sm leading-relaxed font-bold text-ink">{activeTerm.oneLiner}</p>
+        {/* One-liner */}
+        <div className="rr-well rounded-[18px] p-3.5">
+          <span className="rr-legend block">WHAT IS IT · 到底是什么</span>
+          <p className="mt-1 text-sm leading-relaxed font-semibold text-ink">{activeTerm.oneLiner}</p>
         </div>
 
-        {/* 生活类比 */}
-        <div className="rounded-2xl bg-amber-tint p-3.5">
-          <span className="flex items-center gap-1.5 text-xs font-extrabold text-amber-ink">
+        {/* Analogy */}
+        <div className="rounded-[18px] bg-amber-tint p-3.5">
+          <span className="flex items-center gap-1.5 text-xs font-bold text-amber-ink">
             <Lightbulb className="size-3.5 shrink-0" aria-hidden />
             <span>生活大白话类比</span>
           </span>
           <p className="mt-1 text-xs leading-relaxed text-ink">{activeTerm.analogy}</p>
         </div>
 
-        {/* 1 万元举例 */}
-        <div className="rounded-2xl border border-line bg-surface p-3.5">
-          <span className="flex items-center gap-1.5 text-xs font-extrabold text-sky-ink">
+        {/* 10k example */}
+        <div className="rounded-[18px] bg-sky-tint p-3.5">
+          <span className="flex items-center gap-1.5 text-xs font-bold text-sky-ink">
             <Calculator className="size-3.5 shrink-0" aria-hidden />
             <span>拿 10,000 元举个例子</span>
           </span>
           <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{activeTerm.example10k}</p>
         </div>
 
-        {/* 小白记住这一句 */}
-        <div className="rounded-2xl bg-emerald-tint p-3.5">
-          <span className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-ink">
+        {/* Action tip */}
+        <div className="rounded-[18px] bg-emerald-tint p-3.5">
+          <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-ink">
             <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
             <span>小白避坑记住这一句</span>
           </span>
@@ -163,9 +166,9 @@ export function TermDrawer() {
           </p>
         </div>
 
-        {/* 快速切换其他词条 */}
-        <div className="border-t border-line pt-3">
-          <span className="mb-2 block text-xs font-bold text-ink-muted">顺便点开看看：</span>
+        {/* Quick switch terms */}
+        <div className="border-t border-hairline pt-3">
+          <span className="rr-legend mb-2 block">顺便点开看看</span>
           <div className="flex flex-wrap gap-1.5">
             {GLOSSARY_TERMS.filter((item) => item.id !== activeTerm.id)
               .slice(0, 7)
@@ -174,7 +177,7 @@ export function TermDrawer() {
                   key={item.id}
                   type="button"
                   onClick={() => openTerm(item.id)}
-                  className="min-h-[34px] rounded-full border border-line-strong bg-surface-subtle px-2.5 text-xs font-bold text-ink-secondary hover:text-ink whitespace-nowrap"
+                  className="rr-well min-h-[32px] rounded-full px-3 text-xs font-bold text-ink-secondary hover:text-ink whitespace-nowrap"
                 >
                   {item.term.split(' ')[0]}
                 </button>

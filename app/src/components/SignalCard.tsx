@@ -1,42 +1,51 @@
-import { Check, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, Check, Flame, ShieldAlert, Timer } from 'lucide-react'
 import { TermText } from '@/components/TermDrawer'
+import { MiniRibbonThumb } from '@/components/ribbon/MiniRibbonThumb'
+import { resolveSignalRamp } from '@/components/ribbon/colorRamps'
 import type { Signal } from '@/types/radar'
 
 interface Props {
   signal: Signal
   isDone: boolean
+  dark?: boolean
+  index?: number
   onSelect: (signal: Signal) => void
 }
 
-export function SignalCard({ signal, isDone, onSelect }: Props) {
-  const lightDotCls =
-    signal.light === 'green'
-      ? 'bg-light-go border-light-go-ring'
-      : signal.light === 'yellow'
-      ? 'bg-light-wait border-light-wait-ring'
-      : 'bg-light-stop border-light-stop-ring'
+export function SignalCard({ signal, isDone, dark = false, index = 0, onSelect }: Props) {
+  const ramp = isDone ? 'hike' : resolveSignalRamp(signal.category, signal.light)
 
-  const lightBadge =
-    signal.light === 'green'
-      ? { text: '今日可动手', cls: 'bento-cta-go' }
-      : signal.light === 'yellow'
-      ? { text: '黄灯备选', cls: 'bg-light-wait-tint text-amber-ink' }
-      : { text: '红灯停看', cls: 'bg-light-stop-tint text-rose-ink' }
+  const heights = [
+    0.26,
+    signal.light === 'green' ? 0.68 : 0.42,
+    signal.net_per_10k ? Math.min(0.96, 0.35 + signal.net_per_10k / 160) : 0.62,
+    0.52,
+    signal.lock_days > 14 ? 0.84 : 0.48,
+    0.34,
+  ]
 
-  const netDisplay =
-    signal.net_per_10k !== null && signal.net_per_10k !== undefined
-      ? `¥${signal.net_per_10k.toFixed(1)}`
-      : '看页面'
+  const rampDotCls =
+    ramp === 'run'
+      ? 'rr-ramp-run'
+      : ramp === 'ride'
+      ? 'rr-ramp-ride'
+      : 'rr-ramp-hike'
 
-  const cardSurfaceCls = isDone
-    ? 'bento-signal-go opacity-85'
+  const statusText = isDone
+    ? '已下单'
     : signal.light === 'green'
-    ? 'bento-signal-go'
-    : signal.light === 'red'
-    ? 'bento-signal-stop opacity-95'
-    : 'bento-signal-wait'
+    ? '可动手'
+    : signal.light === 'yellow'
+    ? '备选'
+    : '停看'
 
-  const isGreen = signal.light === 'green'
+  const StatusIcon =
+    signal.light === 'green' ? Flame : signal.light === 'yellow' ? Timer : ShieldAlert
+
+  const netText =
+    signal.net_per_10k !== null && signal.net_per_10k !== undefined
+      ? signal.net_per_10k.toFixed(1)
+      : null
 
   return (
     <article
@@ -44,87 +53,77 @@ export function SignalCard({ signal, isDone, onSelect }: Props) {
         if (e.target instanceof HTMLElement && e.target.closest('button')) return
         onSelect(signal)
       }}
-      className={`w-full cursor-pointer rounded-[24px] border p-4 text-left transition-transform active:scale-[0.99] ${cardSurfaceCls}`}
+      className={`rr-card rr-card-interactive w-full cursor-pointer text-left ${
+        isDone ? 'opacity-75' : ''
+      }`}
     >
-      {/* 顶部标题行：实色红绿灯圆点 + 标题 + 高对比胶囊按钮 */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`size-3.5 shrink-0 rounded-full border-2 ${lightDotCls}`}
-            aria-hidden
-          />
-          <h3 className="truncate text-base font-black text-ink">{signal.title}</h3>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelect(signal)
-            }}
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-extrabold ${
-              isDone ? 'bg-emerald-tint text-emerald-ink' : lightBadge.cls
-            }`}
-          >
-            {isDone ? (
-              <>
-                <Check className="size-3.5 stroke-[3]" aria-hidden />
-                <span>已下单</span>
-              </>
+      <div className="flex items-center justify-between gap-3">
+        {/* Left info column */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`inline-flex size-[18px] shrink-0 items-center justify-center rounded-full text-white ${rampDotCls}`}
+              aria-hidden
+            >
+              {isDone ? <Check className="size-2.5 stroke-[3]" /> : <StatusIcon className="size-2.5" />}
+            </span>
+            <span className="rr-legend truncate">
+              {signal.category} · {signal.venue}
+            </span>
+            <span
+              className={`rr-font-mono rounded-full px-2 py-0.5 text-[9.5px] font-semibold whitespace-nowrap ${
+                isDone
+                  ? 'bg-emerald-tint text-emerald-ink'
+                  : signal.light === 'green'
+                  ? 'bg-rose-tint text-rose-ink'
+                  : signal.light === 'yellow'
+                  ? 'bg-sky-tint text-sky-ink'
+                  : 'rr-well text-ink-secondary'
+              }`}
+            >
+              {statusText}
+            </span>
+          </div>
+
+          <h3 className="rr-outing-name mt-1.5 truncate text-[21px]">{signal.title}</h3>
+
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            {netText ? (
+              <div className="flex items-baseline">
+                <span className="rr-card-figure text-[30px]">¥{netText}</span>
+                <span className="ml-1 text-[11.5px] font-semibold text-ink-secondary">/万净赚</span>
+              </div>
             ) : (
-              <span>{lightBadge.text}</span>
+              <div className="rr-card-figure text-[24px]">按页面实时</div>
             )}
-          </button>
-          <ChevronRight className="size-4 text-ink-muted" aria-hidden />
+
+            <span className="rr-data-mono text-ink-secondary">
+              {signal.lock_days > 0 ? `锁${signal.lock_days}天` : '灵活'} · {signal.code}
+            </span>
+          </div>
         </div>
+
+        {/* Right 118x92 mini 3D ribbon thumb */}
+        <MiniRibbonThumb ramp={ramp} heights={heights} dark={dark} seed={index + 1} />
       </div>
 
-      {/* 表面只放 4 个核心 Bento 胶囊：代码 / 投多少 / 何时买卖 / 净赚多少 */}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-xl bg-surface-solid/80 px-2.5 py-2">
-          <span className="block text-xs text-ink-muted">代码或入口</span>
-          <strong className="mt-0.5 block truncate text-xs font-extrabold text-ink tabular-nums">
-            {signal.code}
-          </strong>
-        </div>
-        <div className="rounded-xl bg-surface-solid/80 px-2.5 py-2">
-          <span className="block text-xs text-ink-muted">投多少</span>
-          <strong className="mt-0.5 block truncate text-xs font-extrabold text-ink">
-            {signal.amount_hint}
-          </strong>
-        </div>
-        <div className="rounded-xl bg-surface-solid/80 px-2.5 py-2">
-          <span className="block text-xs text-ink-muted">何时买卖</span>
-          <strong className="mt-0.5 block truncate text-xs font-extrabold text-ink">
-            {signal.timing}
-          </strong>
-        </div>
-        <div
-          className={`rounded-xl px-2.5 py-2 ${
-            isGreen ? 'bento-profit-tile' : 'bg-emerald-tint'
-          }`}
+      {/* Bottom hairline metadata + plain summary */}
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-hairline pt-2.5">
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ink-secondary">
+          <TermText text={signal.plain_line} />
+        </p>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onSelect(signal)
+          }}
+          aria-label={`查看 ${signal.title} 详情`}
+          className="rr-well inline-flex size-8 shrink-0 items-center justify-center rounded-full text-pine transition-transform active:scale-90"
         >
-          <span
-            className={`block text-xs ${
-              isGreen ? 'bento-profit-label' : 'text-emerald-ink'
-            }`}
-          >
-            每1万扣费净赚
-          </span>
-          <strong
-            className={`mt-0.5 block truncate text-xs font-black tabular-nums ${
-              isGreen ? 'text-accent-lime' : 'text-emerald-ink'
-            }`}
-          >
-            {netDisplay}
-          </strong>
-        </div>
+          <ArrowUpRight className="size-4" aria-hidden />
+        </button>
       </div>
-
-      {/* 一句大白话（带虚线的术语点一下 10 秒看懂） */}
-      <p className="mt-2.5 text-xs leading-relaxed font-medium text-ink-secondary">
-        <TermText text={signal.plain_line} />
-      </p>
     </article>
   )
 }

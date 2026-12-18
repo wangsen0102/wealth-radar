@@ -1,0 +1,444 @@
+/* ==========================================================================
+ * Ribbon Relief Unified Design Tokens
+ * Source of truth: /DESIGN.md
+ * ========================================================================== */
+
+:root {
+  /* Ground & Surface */
+  --rr-canvas: #F4F5EF;
+  --rr-sky: #BFE1F6;
+  --rr-sun-glow: #FFF4D2;
+  --rr-surface: #FFFFFF;
+  --rr-well: #E9EDE6;
+  --rr-hairline: #DCE2DB;
+  --rr-plinth-top-end: #F3F6F0;
+  --rr-plinth-side: #CBD6D2;
+  --rr-plinth-side-mid: #EEF2EC;
+  --rr-plinth-side-end: #DDE5DF;
+
+  /* Ink */
+  --rr-primary: #0E2A26;
+  --rr-accent: #FF4A26;
+  --rr-ink: #0E2A26;
+  --rr-ink-inverse: #FFFFFF;
+  --rr-secondary: #56696A;
+  --rr-tertiary: #97A6A4;
+
+  /* Shadow Tint (#12356B) */
+  --rr-shadow-rgb: 18, 53, 107;
+  --rr-shadow-card: 0 8px 16px rgba(18, 53, 107, 0.07);
+  --rr-shadow-card-pressed: 0 4px 8px rgba(18, 53, 107, 0.07);
+  --rr-shadow-button: 0 6px 14px rgba(18, 53, 107, 0.10);
+  --rr-shadow-dock: 0 12px 28px rgba(18, 53, 107, 0.13);
+  --rr-shadow-modal: 0 20px 44px rgba(18, 53, 107, 0.20);
+  --rr-shadow-phone: 0 28px 68px rgba(18, 53, 107, 0.18);
+  --rr-shadow-poppy: 0 8px 20px rgba(255, 74, 38, 0.34);
+  --rr-scrim: rgba(14, 42, 38, 0.36);
+
+  /* Movement Ramps (Always low -> high pair) */
+  --rr-run-low: #FFB534;
+  --rr-run-high: #FF4A26;
+  --rr-ride-low: #62CDF2;
+  --rr-ride-high: #2456E0;
+  --rr-hike-low: #C9DB4A;
+  --rr-hike-high: #1E7F57;
+
+  /* Subtle Semantic Tints (for chips & alerts, never as card background) */
+  --rr-run-tint: rgba(255, 74, 38, 0.10);
+  --rr-run-ink: #C93314;
+  --rr-ride-tint: rgba(36, 86, 224, 0.10);
+  --rr-ride-ink: #1D46B8;
+  --rr-hike-tint: rgba(30, 127, 87, 0.11);
+  --rr-hike-ink: #176645;
+  --rr-amber-tint: rgba(255, 181, 52, 0.16);
+  --rr-amber-ink: #8C5300;
+
+  /* Typography Families */
+  --rr-font-condensed: "SF Pro Condensed", "Barlow Condensed", "DIN Condensed", "PingFang SC", "Noto Sans SC", sans-serif;
+  --rr-font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rr-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  /* Typography Scale */
+  --rr-text-hero-size: 96px;
+  --rr-text-hero-weight: 800;
+  --rr-text-hero-lh: 0.96;
+  --rr-text-hero-ls: -3px;
+
+  --rr-text-screen-title-size: 40px;
+  --rr-text-screen-title-weight: 800;
+  --rr-text-screen-title-lh: 1.05;
+  --rr-text-screen-title-ls: -0.8px;
+
+  --rr-text-card-figure-size: 32px;
+  --rr-text-card-figure-weight: 800;
+  --rr-text-card-figure-lh: 1.0;
+  --rr-text-card-figure-ls: -0.6px;
+
+  --rr-text-outing-name-size: 24px;
+  --rr-text-outing-name-weight: 700;
+  --rr-text-outing-name-lh: 1.12;
+
+  --rr-text-row-title-size: 20px;
+  --rr-text-row-title-weight: 700;
+  --rr-text-row-title-lh: 1.15;
+
+  --rr-text-metric-size: 19px;
+  --rr-text-metric-weight: 700;
+  --rr-text-metric-lh: 1.05;
+
+  --rr-text-legend-size: 10.5px;
+  --rr-text-legend-weight: 600;
+  --rr-text-legend-lh: 1.2;
+  --rr-text-legend-ls: 1.1px;
+
+  --rr-text-data-mono-size: 11px;
+  --rr-text-data-mono-weight: 500;
+  --rr-text-data-mono-lh: 1.2;
+
+  --rr-text-body-size: 14px;
+  --rr-text-body-weight: 600;
+  --rr-text-body-lh: 1.35;
+
+  --rr-text-caption-size: 12.5px;
+  --rr-text-caption-weight: 400;
+  --rr-text-caption-lh: 1.35;
+
+  --rr-text-tab-size: 9px;
+  --rr-text-tab-weight: 600;
+  --rr-text-tab-lh: 1.0;
+  --rr-text-tab-ls: 0.6px;
+
+  /* Radii */
+  --rr-radius-flag: 10px;
+  --rr-radius-tile: 20px;
+  --rr-radius-strip: 22px;
+  --rr-radius-card: 24px;
+  --rr-radius-dock: 9999px;
+  --rr-radius-pill: 9999px;
+  --rr-radius-button: 9999px;
+
+  /* Spacing & Sizing */
+  --rr-margin: 18px;
+  --rr-title-margin: 22px;
+  --rr-card-padding: 16px;
+  --rr-card-gap: 12px;
+  --rr-hero-height: 360px;
+  --rr-circle-button: 42px;
+  --rr-dock-height: 66px;
+  --rr-start-button: 58px;
+  --rr-cta-height: 56px;
+
+  /* Backdrop washes */
+  --rr-sky-opacity: 1;
+  --rr-ambient-outer: linear-gradient(165deg, #DCE7EA 0%, #EBF0EB 52%, #F4F5EF 100%);
+  --rr-dock-fade: linear-gradient(180deg, rgba(244, 245, 239, 0) 0%, rgba(244, 245, 239, 0.88) 65%, rgba(244, 245, 239, 0.98) 100%);
+  --rr-phone-bezel: #152522;
+  --rr-phone-island: #0A1412;
+
+  /* Legacy SVG component bridge tokens */
+  --app-canvas: var(--rr-canvas);
+  --app-surface: var(--rr-surface);
+  --app-surface-solid: var(--rr-surface);
+  --app-surface-subtle: var(--rr-well);
+  --app-ink: var(--rr-ink);
+  --app-ink-secondary: var(--rr-secondary);
+  --app-ink-muted: var(--rr-tertiary);
+  --app-ink-inverse: var(--rr-ink-inverse);
+  --app-on-brand: #FFFFFF;
+  --app-on-duo: #FFFFFF;
+  --app-line: var(--rr-hairline);
+  --app-line-strong: var(--rr-plinth-side);
+  --app-emerald-tint: var(--rr-hike-tint);
+  --app-emerald-ink: var(--rr-hike-ink);
+  --app-amber-tint: var(--rr-amber-tint);
+  --app-amber-ink: var(--rr-amber-ink);
+  --app-sky-tint: var(--rr-ride-tint);
+  --app-sky-ink: var(--rr-ride-ink);
+  --app-rose-tint: var(--rr-run-tint);
+  --app-rose-ink: var(--rr-run-ink);
+  --color-duo-green: var(--rr-hike-high);
+  --color-duo-green-hi: var(--rr-hike-low);
+  --color-duo-green-deep: var(--rr-primary);
+  --color-duo-gold: var(--rr-run-low);
+  --color-duo-gold-deep: #B57310;
+  --color-duo-sky: var(--rr-ride-low);
+  --color-duo-sky-deep: var(--rr-ride-high);
+  --color-jade-deep: var(--rr-primary);
+  --color-jade-mid: var(--rr-hike-high);
+}
+
+[data-theme="dark"] {
+  --rr-canvas: #0B1614;
+  --rr-sky: #12303F;
+  --rr-sun-glow: #4A3A1C;
+  --rr-surface: #15231F;
+  --rr-well: #1E2E2A;
+  --rr-hairline: #2A3B36;
+  --rr-plinth-top-end: #1A2B26;
+  --rr-plinth-side: #1B2A27;
+  --rr-plinth-side-mid: #233631;
+  --rr-plinth-side-end: #162320;
+
+  --rr-primary: #EEF3EC;
+  --rr-accent: #FF5C3A;
+  --rr-ink: #EEF3EC;
+  --rr-ink-inverse: #0B1614;
+  --rr-secondary: #9DB0AC;
+  --rr-tertiary: #647672;
+
+  --rr-shadow-rgb: 0, 0, 0;
+  --rr-shadow-card: 0 8px 18px rgba(0, 0, 0, 0.28);
+  --rr-shadow-card-pressed: 0 4px 9px rgba(0, 0, 0, 0.28);
+  --rr-shadow-button: 0 6px 14px rgba(0, 0, 0, 0.34);
+  --rr-shadow-dock: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --rr-shadow-modal: 0 22px 50px rgba(0, 0, 0, 0.58);
+  --rr-shadow-phone: 0 28px 68px rgba(0, 0, 0, 0.55);
+  --rr-shadow-poppy: 0 8px 20px rgba(255, 92, 58, 0.36);
+  --rr-scrim: rgba(4, 10, 9, 0.68);
+
+  --rr-run-low: #FFC04D;
+  --rr-run-high: #FF5C3A;
+  --rr-ride-low: #74D6F7;
+  --rr-ride-high: #4C78F2;
+  --rr-hike-low: #D3E35E;
+  --rr-hike-high: #35A274;
+
+  --rr-run-tint: rgba(255, 92, 58, 0.16);
+  --rr-run-ink: #FF8A70;
+  --rr-ride-tint: rgba(76, 120, 242, 0.18);
+  --rr-ride-ink: #8EB2FF;
+  --rr-hike-tint: rgba(53, 162, 116, 0.18);
+  --rr-hike-ink: #6FE0AF;
+  --rr-amber-tint: rgba(255, 192, 77, 0.16);
+  --rr-amber-ink: #FFD27A;
+
+  --rr-ambient-outer: linear-gradient(165deg, #091110 0%, #0B1614 60%, #0D1917 100%);
+  --rr-dock-fade: linear-gradient(180deg, rgba(11, 22, 20, 0) 0%, rgba(11, 22, 20, 0.90) 65%, rgba(11, 22, 20, 0.99) 100%);
+  --rr-phone-bezel: #223530;
+  --rr-phone-island: #060D0B;
+
+  --app-on-brand: #0B1614;
+  --app-on-duo: #0B1614;
+}
+
+/* ==========================================================================
+ * Ribbon Relief Surface & Typography Primitives
+ * ========================================================================== */
+
+@layer components {
+  .rr-outer-backdrop {
+    background: var(--rr-ambient-outer);
+    color: var(--rr-ink);
+  }
+
+  .rr-shell-canvas {
+    position: relative;
+    background-color: var(--rr-canvas);
+    color: var(--rr-ink);
+  }
+
+  /* Sky wash + top-right sun bloom */
+  .rr-sky-wash {
+    position: relative;
+  }
+
+.rr-sky-wash::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 540px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(250px 250px at 92% 5%, var(--rr-sun-glow) 0%, transparent 100%),
+    linear-gradient(180deg, var(--rr-sky) 0%, transparent 100%);
+  opacity: var(--rr-sky-opacity, 1);
+  transition: opacity 0.3s ease;
+}
+
+.rr-sky-wash[data-sky="list"]::before {
+  height: 360px;
+  opacity: 0.62;
+}
+
+/* Borderless white card with blue-tinted shadow */
+.rr-card {
+  background-color: var(--rr-surface);
+  border-radius: var(--rr-radius-card);
+  padding: var(--rr-card-padding);
+  box-shadow: var(--rr-shadow-card);
+  border: none;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rr-card-interactive:active {
+  transform: scale(0.97);
+  box-shadow: var(--rr-shadow-card-pressed);
+}
+
+.rr-tile {
+  background-color: var(--rr-surface);
+  border-radius: var(--rr-radius-tile);
+  box-shadow: var(--rr-shadow-card);
+}
+
+.rr-well {
+  background-color: var(--rr-well);
+}
+
+.rr-hairline {
+  border-color: var(--rr-hairline);
+}
+
+/* Pine capsule CTA (56px height) & Circle Buttons (42px) */
+.rr-cta-pine {
+  height: var(--rr-cta-height);
+  border-radius: var(--rr-radius-button);
+  background-color: var(--rr-primary);
+  color: var(--rr-ink-inverse);
+  font-family: var(--rr-font-condensed);
+  font-weight: 700;
+  box-shadow: var(--rr-shadow-button);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rr-cta-pine:active {
+  transform: scale(0.97);
+  box-shadow: var(--rr-shadow-card-pressed);
+}
+
+.rr-btn-circle {
+  width: var(--rr-circle-button);
+  height: var(--rr-circle-button);
+  border-radius: 9999px;
+  background-color: var(--rr-surface);
+  color: var(--rr-ink);
+  box-shadow: var(--rr-shadow-button);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rr-btn-circle:active {
+  transform: scale(0.94);
+  box-shadow: var(--rr-shadow-card-pressed);
+}
+
+/* Condensed Display Numerals & Titles */
+.rr-font-condensed {
+  font-family: var(--rr-font-condensed);
+}
+
+.rr-font-mono {
+  font-family: var(--rr-font-mono);
+}
+
+.rr-hero-figure {
+  font-family: var(--rr-font-condensed);
+  font-size: clamp(72px, 21vw, 104px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -3px;
+  color: var(--rr-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rr-screen-title {
+  font-family: var(--rr-font-condensed);
+  font-size: var(--rr-text-screen-title-size);
+  font-weight: 800;
+  line-height: var(--rr-text-screen-title-lh);
+  letter-spacing: var(--rr-text-screen-title-ls);
+  color: var(--rr-ink);
+}
+
+.rr-card-figure {
+  font-family: var(--rr-font-condensed);
+  font-size: var(--rr-text-card-figure-size);
+  font-weight: 800;
+  line-height: var(--rr-text-card-figure-lh);
+  letter-spacing: var(--rr-text-card-figure-ls);
+  color: var(--rr-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rr-metric-figure {
+  font-family: var(--rr-font-condensed);
+  font-size: var(--rr-text-metric-size);
+  font-weight: 700;
+  line-height: var(--rr-text-metric-lh);
+  color: var(--rr-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rr-outing-name {
+  font-family: var(--rr-font-condensed);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--rr-ink);
+}
+
+.rr-legend {
+  font-family: var(--rr-font-mono);
+  font-size: var(--rr-text-legend-size);
+  font-weight: 600;
+  line-height: var(--rr-text-legend-lh);
+  letter-spacing: var(--rr-text-legend-ls);
+  text-transform: uppercase;
+  color: var(--rr-secondary);
+}
+
+.rr-data-mono {
+  font-family: var(--rr-font-mono);
+  font-size: var(--rr-text-data-mono-size);
+  font-weight: 500;
+  line-height: var(--rr-text-data-mono-lh);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Movement Ramps */
+.rr-ramp-run {
+  background: linear-gradient(90deg, var(--rr-run-low) 0%, var(--rr-run-high) 100%);
+}
+
+.rr-ramp-ride {
+  background: linear-gradient(90deg, var(--rr-ride-low) 0%, var(--rr-ride-high) 100%);
+}
+
+.rr-ramp-hike {
+  background: linear-gradient(90deg, var(--rr-hike-low) 0%, var(--rr-hike-high) 100%);
+}
+
+.rr-dock-capsule {
+  height: var(--rr-dock-height);
+  border-radius: var(--rr-radius-dock);
+  background-color: var(--rr-surface);
+  box-shadow: var(--rr-shadow-dock);
+}
+
+.rr-start-disc {
+  width: var(--rr-start-button);
+  height: var(--rr-start-button);
+  border-radius: 9999px;
+  background: linear-gradient(155deg, var(--rr-run-low) 0%, var(--rr-run-high) 100%);
+  box-shadow: var(--rr-shadow-poppy);
+  color: #FFFFFF;
+  transform: translateY(-6px);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+}
+
+.rr-start-disc:active {
+  transform: translateY(-4px) scale(0.95);
+}
+
+.rr-dock-scrim {
+  background: var(--rr-dock-fade);
+}
+
+.rr-modal-scrim {
+  background: var(--rr-scrim);
+  backdrop-filter: blur(4px);
+}
+}

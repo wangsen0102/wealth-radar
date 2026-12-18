@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from 'react'
-import { GraduationCap, Monitor, Radar, Shield, Smartphone, TreePine } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Monitor, Moon, RefreshCw, Smartphone, Sun } from 'lucide-react'
 import { AcademyTab } from '@/components/AcademyTab'
 import { ConfettiBurst } from '@/components/ConfettiBurst'
 import { RadarTab } from '@/components/RadarTab'
-import { TermDrawer, GlossaryProvider } from '@/components/TermDrawer'
+import { SignalSheet } from '@/components/SignalSheet'
+import { GlossaryProvider, TermDrawer } from '@/components/TermDrawer'
 import { TreeTab } from '@/components/TreeTab'
 import { VaultTab } from '@/components/VaultTab'
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
-import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { QuickActionSheet } from '@/components/ribbon/QuickActionSheet'
+import { RibbonDock, type RibbonTabId } from '@/components/ribbon/RibbonDock'
+import { RibbonToaster, toast } from '@/components/ribbon/RibbonPrimitives'
 import {
   addDaysStr,
   ensureDailyAutoBackup,
@@ -18,13 +20,14 @@ import {
 } from '@/lib/storage'
 import type { DailyBackupSnapshot, DailyData, LedgerEntry, Signal, UserLocalState } from '@/types/radar'
 
-type TabId = 'radar' | 'tree' | 'academy' | 'vault'
-
 export default function App() {
   const [data, setData] = useState<DailyData | null>(null)
   const [userState, setUserState] = useState<UserLocalState | null>(null)
   const [backups, setBackups] = useState<DailyBackupSnapshot[]>([])
-  const [activeTab, setActiveTab] = useState<TabId>('radar')
+  const [activeTab, setActiveTab] = useState<RibbonTabId>('radar')
+  const [selectedSignal, setSelectedSignal] = useState<Signal | null>(null)
+  const [quickActionOpen, setQuickActionOpen] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [confettiKey, setConfettiKey] = useState(0)
   const [desktopMode, setDesktopMode] = useState<'iphone' | 'wide'>('iphone')
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -79,7 +82,10 @@ export default function App() {
   const handleConfirmSignal = useCallback(
     (signal: Signal) => {
       const amount = Math.min(10000, signal.max_amount || 10000)
-      const reward = typeof signal.net_per_10k === 'number' ? Number(((signal.net_per_10k * amount) / 10000).toFixed(2)) : 0
+      const reward =
+        typeof signal.net_per_10k === 'number'
+          ? Number(((signal.net_per_10k * amount) / 10000).toFixed(2))
+          : 0
       const unlockDate = addDaysStr(signal.lock_days || 1)
       const entry: LedgerEntry = {
         id: `sig-${Date.now()}`,
@@ -203,11 +209,31 @@ export default function App() {
     setBackups(snapshots)
   }, [])
 
+  const bestSignal = useMemo(() => {
+    if (!data || !userState) return null
+    const active = (data.signals || []).filter((s) => !userState.doneSignals.includes(s.id))
+    const greens = active.filter((s) => s.light === 'green')
+    const pool = greens.length > 0 ? greens : active.length > 0 ? active : data.signals || []
+    return [...pool].sort((a, b) => (b.net_per_10k || 0) - (a.net_per_10k || 0))[0] || null
+  }, [data, userState])
+
+  const handleRefreshAll = async () => {
+    setRefreshing(true)
+    try {
+      const next = await fetchDailyData()
+      toast.success('已同步最新班次数据', { description: `更新于 ${next.meta.updated_at}` })
+    } catch {
+      toast.error('同步失败，保留当前本地缓存')
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
   if (loadError) {
     return (
-      <div className="liquid-ambient-bg flex min-h-dvh items-center justify-center p-6 text-center">
-        <div className="max-w-sm rounded-3xl bg-surface-solid p-6 shadow-modal">
-          <h1 className="text-lg font-black text-ink">本地数据加载受限</h1>
+      <div className="rr-outer-backdrop flex min-h-dvh items-center justify-center p-6 text-center">
+        <div className="rr-card max-w-sm">
+          <h1 className="rr-outing-name">本地数据加载受限</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
             请通过启动服务后的地址（电脑或手机浏览器访问局域网 IP）打开，不要直接双击单个 HTML 文件。
           </p>
@@ -218,169 +244,196 @@ export default function App() {
 
   if (!data || !userState) {
     return (
-      <div className="liquid-ambient-bg flex min-h-dvh items-center justify-center">
-        <div className="rounded-3xl bg-surface-solid px-6 py-4 text-sm font-extrabold text-emerald-ink shadow-card">
-          正在唤醒拾金作战盘…
+      <div className="rr-outer-backdrop flex min-h-dvh items-center justify-center">
+        <div className="rr-card px-6 py-4 text-sm font-bold text-pine">
+          正在唤醒 Ribbon Relief 拾金作战盘…
         </div>
       </div>
     )
   }
 
+  const dark = userState.darkMode
+
   return (
     <GlossaryProvider>
-    <div className="liquid-ambient-bg min-h-dvh w-full text-ink">
-      <ConfettiBurst triggerKey={confettiKey} />
-      <GlassToaster side="top" align="center" gather={false} />
-      <TermDrawer />
+      <div className="rr-outer-backdrop min-h-dvh w-full text-ink">
+        <ConfettiBurst triggerKey={confettiKey} />
+        <RibbonToaster />
+        <TermDrawer />
 
-      {/* 桌面端 iPhone 15 视图 / 宽屏模式切换 */}
-      <div className="hidden items-center justify-center gap-3 pt-4 md:flex">
-        <span className="rounded-full bg-surface px-4 py-1.5 text-xs font-bold text-ink-secondary">
-          iPhone 15 主屏幕 Web App 原型
-        </span>
+        {/* Desktop Preview Mode Switcher */}
+        <div className="hidden items-center justify-center gap-3 pt-4 md:flex">
+          <span className="rr-legend rounded-full bg-surface px-4 py-1.5" style={{ boxShadow: 'var(--rr-shadow-card)' }}>
+            RIBBON RELIEF · iPhone 17 Pro 402PT
+          </span>
+          <div
+            role="group"
+            aria-label="桌面预览比例"
+            className="rr-well inline-flex items-center gap-1 rounded-full p-1"
+          >
+            <button
+              type="button"
+              aria-pressed={desktopMode === 'iphone'}
+              onClick={() => setDesktopMode('iphone')}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-all ${
+                desktopMode === 'iphone' ? 'bg-surface text-pine' : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              <Smartphone className="size-3.5" aria-hidden />
+              <span>手机视图</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={desktopMode === 'wide'}
+              onClick={() => setDesktopMode('wide')}
+              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-all ${
+                desktopMode === 'wide' ? 'bg-surface text-pine' : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              <Monitor className="size-3.5" aria-hidden />
+              <span>宽屏视图</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Main Mobile Container */}
         <div
-          role="group"
-          aria-label="桌面预览比例"
-          className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface p-1"
+          data-sky={activeTab === 'radar' ? 'today' : 'list'}
+          className={`rr-shell-canvas rr-sky-wash relative mx-auto min-h-dvh overflow-x-clip md:my-4 md:min-h-[874px] ${
+            desktopMode === 'iphone'
+              ? 'w-full max-w-[402px] md:rounded-[48px] md:border-8 md:border-phone-bezel md:shadow-phone'
+              : 'w-full max-w-[920px] md:rounded-3xl md:shadow-phone'
+          }`}
         >
-          <button
-            type="button"
-            aria-pressed={desktopMode === 'iphone'}
-            onClick={() => setDesktopMode('iphone')}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-colors ${
-              desktopMode === 'iphone'
-                ? 'bg-jade-deep text-on-brand'
-                : 'text-ink-secondary hover:text-ink'
-            }`}
-          >
-            <Smartphone className="size-3.5" />
-            <span>iPhone 15 视图</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={desktopMode === 'wide'}
-            onClick={() => setDesktopMode('wide')}
-            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap transition-colors ${
-              desktopMode === 'wide'
-                ? 'bg-jade-deep text-on-brand'
-                : 'text-ink-secondary hover:text-ink'
-            }`}
-          >
-            <Monitor className="size-3.5" />
-            <span>电脑宽屏视图</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 主容器 */}
-      <div
-        className={`studio-shell-canvas relative mx-auto min-h-dvh overflow-x-clip md:my-4 md:min-h-[852px] ${
-          desktopMode === 'iphone'
-            ? 'w-full max-w-[430px] md:rounded-[48px] md:border-8 md:border-phone-bezel md:shadow-phone'
-            : 'w-full max-w-[920px] md:rounded-3xl md:border md:border-line-strong md:shadow-phone'
-        }`}
-      >
-        {desktopMode === 'iphone' && (
-          <div className="hidden justify-center pt-3 md:flex" aria-hidden>
-            <div className="h-[26px] w-[108px] rounded-full bg-phone-island" />
-          </div>
-        )}
-
-        {/* 顶部栏 */}
-        <header className="safe-top frosted-specular-card sticky top-0 z-30 flex items-center justify-between border-b border-line px-4 pt-2 pb-3">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="./favicon.png"
-              alt="拾金作战盘 3D 图标"
-              width={36}
-              height={36}
-              className="size-9 shrink-0 rounded-xl object-cover shadow-card"
-            />
-            <div>
-              <h1 className="text-base leading-tight font-black tracking-tight text-ink">拾金作战盘</h1>
-              <span className="block text-xs font-semibold text-ink-muted">1万元精锐套利与复利金树</span>
+          {desktopMode === 'iphone' && (
+            <div className="relative z-10 hidden justify-center pt-3 md:flex" aria-hidden>
+              <div className="h-[26px] w-[108px] rounded-full bg-phone-island" />
             </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              updateState((prev) => ({
-                ...prev,
-                darkMode: !prev.darkMode,
-              }))
-            }
-            className="flex min-h-[36px] items-center gap-2 rounded-full border border-line-strong bg-surface-solid px-3.5 text-xs font-extrabold text-ink whitespace-nowrap active:scale-95"
-          >
-            <span>{userState.darkMode ? '切亮色' : '暗夜钨金'}</span>
-            <span className="h-3 w-px bg-line-strong" aria-hidden />
-            <span className="text-emerald-ink tabular-nums">XP {userState.xp}</span>
-          </button>
-        </header>
-
-        {/* 主内容区 */}
-        <main className="px-4 pt-4 pb-32">
-          {activeTab === 'radar' && (
-            <RadarTab
-              data={data}
-              brokers={data.recommended_brokers || []}
-              userState={userState}
-              onConfirmSignal={handleConfirmSignal}
-              onUndoSignal={handleUndoSignal}
-              onUpdateBankStatus={handleUpdateBankStatus}
-              onRefreshNow={async () => {
-                await fetchDailyData()
-              }}
-            />
           )}
-          {activeTab === 'tree' && <TreeTab data={data} userState={userState} />}
-          {activeTab === 'academy' && (
-            <AcademyTab
-              data={data}
-              userState={userState}
-              onMarkLessonLearned={handleMarkLessonLearned}
-            />
-          )}
-          {activeTab === 'vault' && (
-            <VaultTab
-              userState={userState}
-              backups={backups}
-              onAddLedger={handleAddLedger}
-              onMarkLedgerDone={handleMarkLedgerDone}
-              onDeleteLedger={handleDeleteLedger}
-              onManualBackup={handleManualBackup}
-              onRestoreBackup={handleRestoreBackup}
-              onImportState={handleImportState}
-              onToggleAutoBackup={(v) => updateState((p) => ({ ...p, autoBackupEnabled: v }))}
-              onToggleRefreshAlert={(v) => updateState((p) => ({ ...p, refreshAlertEnabled: v }))}
-              onToggleDarkMode={(v) => updateState((p) => ({ ...p, darkMode: v }))}
-            />
-          )}
-        </main>
 
-        {/* 底部悬浮胶囊 Dock（4个全新 Tab：作战 / 金树 / 学堂 / 金库） */}
-        <div className="safe-bottom-dock dock-scrim pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pt-5 md:sticky">
-          <div className="floating-capsule-dock pointer-events-auto rounded-full p-1">
-            <GlassTabs
-              aria-label="底部主导航"
-              size="lg"
-              value={activeTab}
-              onValueChange={(v) => {
-                setActiveTab(v as TabId)
-                window.scrollTo({ top: 0, behavior: 'auto' })
-              }}
-              highlightClassName="bg-dock-active"
-              options={[
-                { value: 'radar', label: '作战', icon: <Radar /> },
-                { value: 'tree', label: '金树', icon: <TreePine /> },
-                { value: 'academy', label: '学堂', icon: <GraduationCap /> },
-                { value: 'vault', label: '金库', icon: <Shield /> },
-              ]}
-            />
-          </div>
+          {/* Lightweight Transparent Header Bar (matching reference top controls) */}
+          <header className="safe-top relative z-20 flex items-center justify-between px-[18px] pt-3 pb-2">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="./favicon.png"
+                alt="拾金作战盘图标"
+                width={32}
+                height={32}
+                className="size-8 shrink-0 rounded-full object-cover"
+                style={{ boxShadow: 'var(--rr-shadow-card)' }}
+              />
+              <div className="min-w-0">
+                <span className="rr-legend block text-[9.5px]">
+                  SHIJIN · XP {userState.xp}
+                </span>
+                <span className="rr-font-condensed block text-[15px] leading-none font-bold text-ink">
+                  1万元稳健套利
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={refreshing}
+                onClick={handleRefreshAll}
+                aria-label="刷新最新行情"
+                className="rr-btn-circle"
+              >
+                <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateState((prev) => ({
+                    ...prev,
+                    darkMode: !prev.darkMode,
+                  }))
+                }
+                aria-label={dark ? '切换到亮色晨光模式' : '切换到暗夜深松模式'}
+                className="rr-btn-circle"
+              >
+                {dark ? (
+                  <Sun className="size-4 text-run-low" aria-hidden />
+                ) : (
+                  <Moon className="size-4 text-pine" aria-hidden />
+                )}
+              </button>
+            </div>
+          </header>
+
+          {/* Main Tab Views */}
+          <main className="relative z-10 px-[18px] pt-1 pb-28">
+            {activeTab === 'radar' && (
+              <RadarTab
+                data={data}
+                brokers={data.recommended_brokers || []}
+                userState={userState}
+                dark={dark}
+                onSelectSignal={setSelectedSignal}
+                onUndoSignal={handleUndoSignal}
+                onUpdateBankStatus={handleUpdateBankStatus}
+              />
+            )}
+            {activeTab === 'tree' && (
+              <TreeTab data={data} userState={userState} dark={dark} />
+            )}
+            {activeTab === 'academy' && (
+              <AcademyTab
+                data={data}
+                userState={userState}
+                onMarkLessonLearned={handleMarkLessonLearned}
+              />
+            )}
+            {activeTab === 'vault' && (
+              <VaultTab
+                userState={userState}
+                backups={backups}
+                dark={dark}
+                onAddLedger={handleAddLedger}
+                onMarkLedgerDone={handleMarkLedgerDone}
+                onDeleteLedger={handleDeleteLedger}
+                onManualBackup={handleManualBackup}
+                onRestoreBackup={handleRestoreBackup}
+                onImportState={handleImportState}
+                onToggleAutoBackup={(v) => updateState((p) => ({ ...p, autoBackupEnabled: v }))}
+                onToggleRefreshAlert={(v) => updateState((p) => ({ ...p, refreshAlertEnabled: v }))}
+                onToggleDarkMode={(v) => updateState((p) => ({ ...p, darkMode: v }))}
+              />
+            )}
+          </main>
+
+          {/* 4+1 Floating White Capsule Dock */}
+          <RibbonDock
+            activeTab={activeTab}
+            onChangeTab={(tab) => {
+              setActiveTab(tab)
+              window.scrollTo({ top: 0, behavior: 'auto' })
+            }}
+            onPressStart={() => setQuickActionOpen(true)}
+          />
+
+          {/* Full-screen Screen 4 Detail View */}
+          <SignalSheet
+            signal={selectedSignal}
+            lofItems={data.lof_arbitrage || []}
+            brokers={data.recommended_brokers || []}
+            isDone={selectedSignal ? userState.doneSignals.includes(selectedSignal.id) : false}
+            dark={dark}
+            onClose={() => setSelectedSignal(null)}
+            onConfirmOrder={handleConfirmSignal}
+          />
+
+          {/* Quick Action Sheet triggered by central Poppy disc */}
+          <QuickActionSheet
+            open={quickActionOpen}
+            bestSignal={bestSignal}
+            onClose={() => setQuickActionOpen(false)}
+            onOpenSignal={(sig) => setSelectedSignal(sig)}
+            onQuickAddLedger={handleAddLedger}
+          />
         </div>
       </div>
-    </div>
     </GlossaryProvider>
   )
 }
