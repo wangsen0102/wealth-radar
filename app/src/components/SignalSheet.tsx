@@ -298,7 +298,7 @@ export function SignalSheet({
         </div>
 
         {/* Bottom Fixed 56px Pine CTA / SlideToConfirm + Companion 56px White Disc */}
-        <div className="safe-bottom-dock rr-dock-scrim fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] px-[18px] pt-5">
+        <div className="safe-bottom-dock rr-dock-scrim fixed inset-x-0 bottom-0 z-30 mx-auto max-w-[430px] px-[18px] pt-5">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               {isDone ? (
@@ -319,7 +319,7 @@ export function SignalSheet({
                     onClose()
                   }}
                 >
-                  {`右滑记录：我已下单 ¥${confirmAmount.toLocaleString()}`}
+                  {`点击或右滑记录：我已下单 ¥${confirmAmount.toLocaleString()}`}
                 </RibbonSlideToConfirm>
               )}
             </div>
@@ -347,3 +347,4 @@ export function SignalSheet({
     </div>
   )
 }
+

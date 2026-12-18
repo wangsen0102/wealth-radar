@@ -49,7 +49,7 @@ export function RibbonSegmentedTabs({
 }
 
 /* --------------------------------------------------------------------------
- * 2. Slide to Confirm (56px capsule, Pine track & smooth drag)
+ * 2. Slide or Tap to Confirm (56px capsule, supports both Tap & Right Slide)
  * -------------------------------------------------------------------------- */
 export function RibbonSlideToConfirm({
   children,
@@ -67,8 +67,10 @@ export function RibbonSlideToConfirm({
   const [dragging, setDragging] = useState(false)
   const [status, setStatus] = useState<'idle' | 'pending' | 'done'>('idle')
   const startXRef = useRef(0)
+  const deltaXRef = useRef(0)
 
   const triggerConfirm = async () => {
+    if (status !== 'idle') return
     setStatus('pending')
     setProgress(1)
     try {
@@ -80,24 +82,31 @@ export function RibbonSlideToConfirm({
     }
   }
 
-  const handlePointerDown = (e: React.PointerEvent) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (status !== 'idle') return
-    e.currentTarget.setPointerCapture(e.pointerId)
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // ignore synthetic pointer events
+    }
     startXRef.current = e.clientX
+    deltaXRef.current = 0
     setDragging(true)
   }
 
-  const handlePointerMove = (e: React.PointerEvent) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging || status !== 'idle' || !trackRef.current) return
     const maxSlide = Math.max(1, trackRef.current.clientWidth - 56)
     const dx = Math.max(0, e.clientX - startXRef.current)
+    deltaXRef.current = dx
     setProgress(Math.min(1, dx / maxSlide))
   }
 
   const handlePointerUp = () => {
     if (!dragging || status !== 'idle') return
     setDragging(false)
-    if (progress >= 0.78) {
+    // 支持直接点按触发 (位移 < 10px) 或向右滑动超过 55% 触发
+    if (deltaXRef.current < 10 || progress >= 0.55) {
       void triggerConfirm()
     } else {
       setProgress(0)
@@ -109,19 +118,23 @@ export function RibbonSlideToConfirm({
   return (
     <div
       ref={trackRef}
-      role="slider"
+      role="button"
       tabIndex={0}
       aria-label={children}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(progress * 100)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={() => {
+        setDragging(false)
+        if (status === 'idle') setProgress(0)
+      }}
       onKeyDown={(e) => {
         if (status === 'idle' && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault()
           void triggerConfirm()
         }
       }}
-      className="relative flex h-[56px] w-full items-center overflow-hidden rounded-full bg-pine px-1 select-none"
+      className="relative flex h-[56px] w-full cursor-pointer touch-pan-y items-center overflow-hidden rounded-full bg-pine px-1 select-none active:scale-[0.99]"
       style={{ boxShadow: 'var(--rr-shadow-button)' }}
     >
       {/* Ramp progress overlay */}
@@ -134,19 +147,14 @@ export function RibbonSlideToConfirm({
       />
 
       {/* Label */}
-      <span className="rr-font-condensed pointer-events-none relative z-10 w-full text-center text-[17px] font-bold tracking-wide text-ink-inverse">
+      <span className="rr-font-condensed pointer-events-none relative z-10 w-full pl-10 pr-3 text-center text-[16px] font-bold tracking-wide text-ink-inverse">
         {status === 'pending' ? pendingLabel : status === 'done' ? successLabel : children}
       </span>
 
       {/* Thumb disc */}
-      <button
-        type="button"
-        aria-label="向右滑动确认"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className="relative z-20 flex size-[48px] shrink-0 cursor-grab items-center justify-center rounded-full bg-surface text-pine active:cursor-grabbing"
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-1 z-20 flex size-[48px] shrink-0 items-center justify-center rounded-full bg-surface text-pine"
         style={{
           transform: `translateX(${progress * maxOffset}px)`,
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -154,11 +162,11 @@ export function RibbonSlideToConfirm({
         }}
       >
         {status === 'done' ? (
-          <Check className="size-5 stroke-[2.8] text-poppy" aria-hidden />
+          <Check className="size-5 stroke-[2.8] text-poppy" />
         ) : (
-          <ChevronRight className="size-5 stroke-[2.6]" aria-hidden />
+          <ChevronRight className="size-5 stroke-[2.6]" />
         )}
-      </button>
+      </span>
     </div>
   )
 }

@@ -130,6 +130,18 @@ export const ANALOGY_LESSONS: AnalogyLesson[] = [
   },
 ]
 
+export const CICC_CONFIRMED_ENTRY: LedgerEntry = {
+  id: 'seed-cicc-132023360',
+  platform: '中金财富金汇利 · 新客特享360天期 (132023360)',
+  category: '券商新客',
+  amount: 10000,
+  start_date: '2026-12-18',
+  unlock_date: '2027-12-13',
+  expected_reward: 666.96,
+  status: 'locked',
+  note: '深交所质押式报价回购（6.80%到期年化，支持0.35%提前购回）；剩余2万可叠10天6.45%，买完关闭自动扫单',
+}
+
 export function getTodayStr(): string {
   const d = new Date()
   const y = d.getFullYear()
@@ -167,16 +179,20 @@ export function daysUntilDate(dateStr?: string): number | null {
 }
 
 export function createInitialState(seedLedger: LedgerEntry[]): UserLocalState {
+  const mergedSeed = seedLedger.length > 0 ? [...seedLedger] : [CICC_CONFIRMED_ENTRY]
+  if (!mergedSeed.some((x) => x.id === CICC_CONFIRMED_ENTRY.id || x.platform.includes('132023360'))) {
+    mergedSeed.unshift(CICC_CONFIRMED_ENTRY)
+  }
   return {
     version: 3,
     streakDays: 1,
     lastCheckInDate: getTodayStr(),
-    xp: 120,
+    xp: 180,
     learnedLessons: [],
     doneSignals: [],
     bankStatuses: {},
     bankStatusMonth: getCurrentMonthStr(),
-    ledger: seedLedger.length > 0 ? seedLedger : [],
+    ledger: mergedSeed,
     autoBackupEnabled: true,
     refreshAlertEnabled: true,
     darkMode: false,
@@ -191,11 +207,21 @@ export function loadLocalState(seedLedger: LedgerEntry[]): UserLocalState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<UserLocalState>
       const base = createInitialState(seedLedger)
+      const existingLedger =
+        Array.isArray(parsed.ledger) && parsed.ledger.length > 0 ? [...parsed.ledger] : base.ledger
+
+      const hasCic = existingLedger.some(
+        (x) => x.id === CICC_CONFIRMED_ENTRY.id || x.platform.includes('132023360')
+      )
+      if (!hasCic) {
+        existingLedger.unshift(CICC_CONFIRMED_ENTRY)
+      }
+
       const merged: UserLocalState = {
         ...base,
         ...parsed,
         version: 3,
-        ledger: Array.isArray(parsed.ledger) && parsed.ledger.length > 0 ? parsed.ledger : base.ledger,
+        ledger: existingLedger,
         learnedLessons: Array.isArray(parsed.learnedLessons) ? parsed.learnedLessons : [],
         doneSignals: Array.isArray(parsed.doneSignals) ? parsed.doneSignals : [],
         bankStatuses: parsed.bankStatusMonth === getCurrentMonthStr() ? parsed.bankStatuses || {} : {},
