@@ -1,10 +1,10 @@
 module.exports = {
   "meta": {
     "app_name": "拾金闯关",
-    "updated_at": "2026-12-21 10:59:03",
+    "updated_at": "2026-12-21 19:20:38",
     "updated_date": "2026-12-21",
     "weekday_cn": "星期一",
-    "edition": "早报 · 08:00 班次",
+    "edition": "晚报 · 20:00 班次",
     "schedule_note": "每日 08:00/12:00/16:00/20:00 四次抓取 · 页面每小时整点轮动",
     "refresh_slots": [
       "08:00",
@@ -12,7 +12,7 @@ module.exports = {
       "16:00",
       "20:00"
     ],
-    "next_refresh_at": "2026-12-21 12:00:00",
+    "next_refresh_at": "2026-12-21 20:00:00",
     "ai_mode": "baseline_curated",
     "base_calc_amount": 10000,
     "user_total_capital": 30000,
@@ -135,10 +135,10 @@ module.exports = {
       "code": "131810",
       "venue": "证券 App",
       "amount_hint": "1000元整数倍",
-      "timing": "今日(周一) 14:30前",
-      "net_per_10k": 0.27,
-      "net_note": "计1天息(昨收1.36%)",
-      "plain_line": "当前利率仅1.36%（计1天息，收益仅几毛），仅适合证券账户零钱顺手过夜，等月末或节前冲高≥2%再重仓",
+      "timing": "下交易日(12-22)(周二) 14:30前",
+      "net_per_10k": 0.26,
+      "net_note": "计1天息(昨收1.30%)",
+      "plain_line": "当前利率仅1.30%（计1天息，收益仅几毛），仅适合证券账户零钱顺手过夜，等月末或节前冲高≥2%再重仓",
       "analogy_id": "repo",
       "lock_days": 1,
       "max_amount": 30000,
@@ -193,7 +193,7 @@ module.exports = {
         }
       ],
       "risk_boundary": "交易所担保几乎零信用风险；记住15:00前下单（14:45后常跳水），到期次日可用、再隔一天可提银行卡。",
-      "source": "腾讯财经实时行情"
+      "source": "东方财富实时行情"
     },
     {
       "id": "sig-bank-rotation",
@@ -423,7 +423,7 @@ module.exports = {
       "timing": "等待恢复申购",
       "net_per_10k": null,
       "net_note": "高溢价标的均暂停申购",
-      "plain_line": "基金公司已对最高中概互联网LOF溢价1.94%暂停申购，无法低价拿货别在场内高价接盘",
+      "plain_line": "基金公司已对最高中概互联网LOF溢价1.98%暂停申购，无法低价拿货别在场内高价接盘",
       "analogy_id": "lof",
       "lock_days": 3,
       "max_amount": 3000,
@@ -512,12 +512,12 @@ module.exports = {
       "market": "深市(可一拖六)",
       "is_qdii": true,
       "market_price": 0.795,
-      "nav": 0.7799,
-      "nav_date": "2026-12-17",
-      "premium_pct": 1.94,
+      "nav": 0.7796,
+      "nav_date": "2026-12-18",
+      "premium_pct": 1.98,
       "sgzt": "开放申购",
-      "turnover_wan": 340.0,
-      "net_per_1k": 18.15,
+      "turnover_wan": 659.2,
+      "net_per_1k": 18.55,
       "light": "yellow",
       "reason": "溢价在1.5%至3.5%观察区",
       "limit_note": "交易状态：开放申购 开放赎回"
@@ -527,13 +527,13 @@ module.exports = {
       "name": "国投白银LOF",
       "market": "深市(可一拖六)",
       "is_qdii": false,
-      "market_price": 1.285,
+      "market_price": 1.289,
       "nav": 1.1636,
       "nav_date": "2026-12-18",
-      "premium_pct": 10.43,
+      "premium_pct": 10.78,
       "sgzt": "暂停申购",
-      "turnover_wan": 3102.0,
-      "net_per_1k": 103.05,
+      "turnover_wan": 5267.1,
+      "net_per_1k": 106.55,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到",
       "limit_note": "交易状态：暂停申购 （单日累计购买上限100元） 开放赎回",
@@ -544,13 +544,13 @@ module.exports = {
       "name": "标普信息科技LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 6.504,
-      "nav": 5.9303,
-      "nav_date": "2026-12-17",
-      "premium_pct": 9.67,
+      "market_price": 6.58,
+      "nav": 6.0281,
+      "nav_date": "2026-12-18",
+      "premium_pct": 9.16,
       "sgzt": "暂停申购",
-      "turnover_wan": 8340.0,
-      "net_per_1k": 95.45,
+      "turnover_wan": 15435.1,
+      "net_per_1k": 90.35,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到",
       "limit_note": "交易状态：暂停申购 （单日累计购买上限10元） 开放赎回",
@@ -561,13 +561,13 @@ module.exports = {
       "name": "纳斯达克100LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 4.504,
-      "nav": 4.1217,
-      "nav_date": "2026-12-17",
-      "premium_pct": 9.28,
+      "market_price": 4.545,
+      "nav": 4.1815,
+      "nav_date": "2026-12-18",
+      "premium_pct": 8.69,
       "sgzt": "暂停申购",
-      "turnover_wan": 1761.0,
-      "net_per_1k": 91.55,
+      "turnover_wan": 3544.4,
+      "net_per_1k": 85.65,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -576,28 +576,43 @@ module.exports = {
       "name": "标普500LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 3.12,
-      "nav": 2.9369,
-      "nav_date": "2026-12-17",
-      "premium_pct": 6.23,
+      "market_price": 3.135,
+      "nav": 2.9766,
+      "nav_date": "2026-12-18",
+      "premium_pct": 5.32,
       "sgzt": "暂停申购",
-      "turnover_wan": 1001.0,
-      "net_per_1k": 61.05,
+      "turnover_wan": 1614.2,
+      "net_per_1k": 51.95,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
     {
-      "code": "162411",
-      "name": "华宝油气LOF",
+      "code": "160140",
+      "name": "美国REIT精选LOF",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 0.832,
-      "nav": 0.8192,
+      "market_price": 1.412,
+      "nav": 1.4153,
+      "nav_date": "2026-12-18",
+      "premium_pct": -0.23,
+      "sgzt": "开放申购",
+      "turnover_wan": 139.3,
+      "net_per_1k": -3.55,
+      "light": "red",
+      "reason": "溢价不足或已折价"
+    },
+    {
+      "code": "501018",
+      "name": "南方原油LOF",
+      "market": "沪市",
+      "is_qdii": true,
+      "market_price": 1.896,
+      "nav": 1.9051,
       "nav_date": "2026-12-17",
-      "premium_pct": 1.56,
+      "premium_pct": -0.48,
       "sgzt": "暂停申购",
-      "turnover_wan": 4726.0,
-      "net_per_1k": 14.35,
+      "turnover_wan": 13428.2,
+      "net_per_1k": -6.05,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -607,27 +622,27 @@ module.exports = {
       "market": "深市(可一拖六)",
       "is_qdii": true,
       "market_price": 2.072,
-      "nav": 2.0425,
-      "nav_date": "2026-12-17",
-      "premium_pct": 1.44,
+      "nav": 2.0823,
+      "nav_date": "2026-12-18",
+      "premium_pct": -0.49,
       "sgzt": "暂停申购",
-      "turnover_wan": 140.0,
-      "net_per_1k": 13.15,
+      "turnover_wan": 262.7,
+      "net_per_1k": -6.15,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
     {
-      "code": "501018",
-      "name": "南方原油LOF",
-      "market": "沪市",
+      "code": "162411",
+      "name": "华宝油气LOF",
+      "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 1.907,
-      "nav": 1.9051,
-      "nav_date": "2026-12-17",
-      "premium_pct": 0.1,
+      "market_price": 0.831,
+      "nav": 0.8355,
+      "nav_date": "2026-12-18",
+      "premium_pct": -0.54,
       "sgzt": "暂停申购",
-      "turnover_wan": 6218.0,
-      "net_per_1k": -0.25,
+      "turnover_wan": 6874.2,
+      "net_per_1k": -6.65,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
     },
@@ -636,45 +651,15 @@ module.exports = {
       "name": "原油LOF易方达",
       "market": "深市(可一拖六)",
       "is_qdii": true,
-      "market_price": 1.802,
-      "nav": 1.8013,
-      "nav_date": "2026-12-17",
-      "premium_pct": 0.04,
+      "market_price": 1.791,
+      "nav": 1.807,
+      "nav_date": "2026-12-18",
+      "premium_pct": -0.89,
       "sgzt": "暂停申购",
-      "turnover_wan": 4372.0,
-      "net_per_1k": -0.85,
+      "turnover_wan": 8596.9,
+      "net_per_1k": -10.15,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
-    },
-    {
-      "code": "160140",
-      "name": "美国REIT精选LOF",
-      "market": "深市(可一拖六)",
-      "is_qdii": true,
-      "market_price": 1.413,
-      "nav": 1.4181,
-      "nav_date": "2026-12-17",
-      "premium_pct": -0.36,
-      "sgzt": "开放申购",
-      "turnover_wan": 76.0,
-      "net_per_1k": -4.85,
-      "light": "red",
-      "reason": "溢价不足或已折价"
-    },
-    {
-      "code": "164824",
-      "name": "印度基金LOF",
-      "market": "深市(可一拖六)",
-      "is_qdii": true,
-      "market_price": 1.359,
-      "nav": 1.3714,
-      "nav_date": "2026-12-17",
-      "premium_pct": -0.9,
-      "sgzt": "限制大额申购",
-      "turnover_wan": 1330.0,
-      "net_per_1k": -10.25,
-      "light": "red",
-      "reason": "溢价不足或已折价"
     },
     {
       "code": "160719",
@@ -686,20 +671,35 @@ module.exports = {
       "nav_date": "2026-12-17",
       "premium_pct": -1.48,
       "sgzt": "暂停申购",
-      "turnover_wan": 179.0,
+      "turnover_wan": 493.9,
       "net_per_1k": -16.05,
       "light": "red",
       "reason": "当前暂停申购，看得到吃不到"
+    },
+    {
+      "code": "164824",
+      "name": "印度基金LOF",
+      "market": "深市(可一拖六)",
+      "is_qdii": true,
+      "market_price": 1.35,
+      "nav": 1.3714,
+      "nav_date": "2026-12-17",
+      "premium_pct": -1.56,
+      "sgzt": "限制大额申购",
+      "turnover_wan": 3493.3,
+      "net_per_1k": -16.85,
+      "light": "red",
+      "reason": "溢价不足或已折价"
     }
   ],
   "cash_etfs": [
     {
       "code": "511360",
       "name": "短融ETF海富通",
-      "market_price": 114.297,
+      "market_price": 114.295,
       "latest_nav": 114.3015,
       "nav_date": "2026-12-18",
-      "turnover_yi": 248.93,
+      "turnover_yi": 527.19,
       "recent_annual_pct": 1.25,
       "est_year_per_10k": 125.0,
       "fee_rate": 0.2,
@@ -710,12 +710,12 @@ module.exports = {
     {
       "code": "511880",
       "name": "银华日利ETF",
-      "market_price": 101.068,
-      "latest_nav": 101.0699,
-      "nav_date": "2026-12-18",
-      "turnover_yi": 121.71,
-      "recent_annual_pct": 1.11,
-      "est_year_per_10k": 111.0,
+      "market_price": 101.067,
+      "latest_nav": 101.0725,
+      "nav_date": "2026-12-21",
+      "turnover_yi": 337.2,
+      "recent_annual_pct": 1.02,
+      "est_year_per_10k": 102.0,
       "fee_rate": 0.39,
       "fee_note": "原 0.39%，2026-12 公告销售服务费降为 0（以公告为准）",
       "is_long_bond": false,
@@ -727,7 +727,7 @@ module.exports = {
       "market_price": 99.996,
       "latest_nav": 100.0,
       "nav_date": "2026-12-20",
-      "turnover_yi": 56.95,
+      "turnover_yi": 157.49,
       "recent_annual_pct": 1.0,
       "est_year_per_10k": 100.0,
       "fee_rate": 0.39,
@@ -738,10 +738,10 @@ module.exports = {
     {
       "code": "511520",
       "name": "政金债ETF富国",
-      "market_price": 119.685,
+      "market_price": 119.675,
       "latest_nav": 120.0657,
       "nav_date": "2026-12-18",
-      "turnover_yi": 7.19,
+      "turnover_yi": 23.03,
       "recent_annual_pct": 6.79,
       "est_year_per_10k": 679.0,
       "fee_rate": 0.2,
@@ -917,7 +917,7 @@ module.exports = {
     }
   ],
   "reverse_repos": {
-    "source": "腾讯财经实时行情",
+    "source": "东方财富实时行情",
     "signal_level": "watch",
     "signal_title": "临近年末/月末资金敏感期，盯紧盘中冲高",
     "signal_desc": "早 8:00 展示昨日收盘利率；9:30 开盘后及 14:30 前若 R-001 冲破 2.2%，适合顺手锁息。",
@@ -936,11 +936,11 @@ module.exports = {
         "term_days": 1,
         "occupy_days": 1,
         "min_amount": 1000,
-        "rate": 1.365,
+        "rate": 1.305,
         "prev_rate": 1.4,
         "high": 1.4,
-        "low": 1.17,
-        "net_per_10k": 0.27,
+        "low": 1.14,
+        "net_per_10k": 0.26,
         "fee_per_10k": 0.1,
         "suitable_for_30k": true
       },
@@ -953,8 +953,8 @@ module.exports = {
         "min_amount": 1000,
         "rate": 1.315,
         "prev_rate": 1.365,
-        "high": 1.33,
-        "low": 1.2,
+        "high": 1.425,
+        "low": 1.1,
         "net_per_10k": 0.52,
         "fee_per_10k": 0.2,
         "suitable_for_30k": true
@@ -966,11 +966,11 @@ module.exports = {
         "term_days": 3,
         "occupy_days": 3,
         "min_amount": 1000,
-        "rate": 1.315,
+        "rate": 1.345,
         "prev_rate": 1.365,
         "high": 1.5,
         "low": 1.2,
-        "net_per_10k": 0.78,
+        "net_per_10k": 0.81,
         "fee_per_10k": 0.3,
         "suitable_for_30k": true
       },
@@ -981,11 +981,11 @@ module.exports = {
         "term_days": 4,
         "occupy_days": 6,
         "min_amount": 1000,
-        "rate": 1.33,
+        "rate": 1.345,
         "prev_rate": 1.37,
         "high": 1.47,
-        "low": 1.25,
-        "net_per_10k": 1.79,
+        "low": 0.01,
+        "net_per_10k": 1.81,
         "fee_per_10k": 0.4,
         "suitable_for_30k": true
       },
@@ -996,11 +996,11 @@ module.exports = {
         "term_days": 7,
         "occupy_days": 7,
         "min_amount": 1000,
-        "rate": 1.345,
+        "rate": 1.35,
         "prev_rate": 1.355,
-        "high": 1.365,
-        "low": 1.2,
-        "net_per_10k": 2.08,
+        "high": 1.37,
+        "low": 1.0,
+        "net_per_10k": 2.09,
         "fee_per_10k": 0.5,
         "suitable_for_30k": true
       },
@@ -1011,11 +1011,11 @@ module.exports = {
         "term_days": 1,
         "occupy_days": 1,
         "min_amount": 100000,
-        "rate": 1.38,
+        "rate": 1.325,
         "prev_rate": 1.425,
         "high": 1.4,
-        "low": 1.2,
-        "net_per_10k": 0.28,
+        "low": 1.155,
+        "net_per_10k": 0.26,
         "fee_per_10k": 0.1,
         "suitable_for_30k": false
       }
@@ -1058,14 +1058,14 @@ module.exports = {
       "channel": "微信零钱通",
       "kind": "money",
       "risk": "R1",
-      "nav_date": "2026-12-20",
-      "seven_day_rate": 0.846,
-      "wanfen_profit": 0.2177,
+      "nav_date": "2026-12-21",
+      "seven_day_rate": 0.842,
+      "wanfen_profit": 0.2237,
       "return_1y": 0.97,
       "return_3m": 0.22,
-      "ref_annual": 0.85,
-      "est_year_per_10k": 84.6,
-      "est_month_per_10k": 7.05
+      "ref_annual": 0.84,
+      "est_year_per_10k": 84.2,
+      "est_month_per_10k": 7.02
     },
     {
       "code": "000569",
@@ -1786,7 +1786,7 @@ module.exports = {
     }
   ],
   "hourly_wool_pool": {
-    "updated_at": "2026-12-21 10:59:40",
+    "updated_at": "2026-12-21 19:21:41",
     "rotation_mode": "hourly_deterministic",
     "total_items": 23,
     "groups": [
@@ -1827,7 +1827,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "微众银行 App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-aibank",
@@ -1844,7 +1844,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "百信银行 App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-mybank",
@@ -1861,7 +1861,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "支付宝小程序「网商银行」/ App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-zbank",
@@ -1878,7 +1878,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "众邦银行 App / 微信小程序",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-lct",
@@ -1895,7 +1895,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "微信 → 服务 → 理财通",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-antwealth",
@@ -1912,7 +1912,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "支付宝 App → 理财",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-ttjj_dxm",
@@ -1929,7 +1929,7 @@ module.exports = {
         "freshness": "12月常驻巡检",
         "source_name": "天天基金 App / 度小满 App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-fintech-jd-spread",
@@ -1946,41 +1946,7 @@ module.exports = {
         "freshness": "今日净值实时核算",
         "source_name": "东方财富净值库",
         "source_url": "https://fund.eastmoney.com/003711.html",
-        "crawled_at": "2026-12-21 10:59"
-      },
-      {
-        "id": "wool-bank-cgb",
-        "group": "bank",
-        "platform": "广发银行",
-        "title": "广发银行 · 特色节点冲刺",
-        "risk_level": "R1-R2 银行现金/存款",
-        "capital_need": "集中达标 ¥10,000+",
-        "est_reward": "约 ¥8–22 微信立减金 / 京东E卡 / 话费券",
-        "action_summary": "季末（3/6/9/12月）与春节前重点巡检",
-        "how_to": "打开广发银行 App，进「热门活动」或搜「资产提升」 → 查看季末/年末针对 1万、3万 增量的定向达标奖励 → 转入广发钱袋子或低风险理财维持日均，达标后兑换立减金",
-        "copy_keyword": "资产提升",
-        "caution": "部分广发活动需保持至次月初考核截点，切勿在月末最后一天提前转走。",
-        "freshness": "12月银行轮动",
-        "source_name": "广发银行 App",
-        "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
-      },
-      {
-        "id": "wool-bank-icbc",
-        "group": "bank",
-        "platform": "工商银行",
-        "title": "工商银行 · 月度主力",
-        "risk_level": "R1-R2 银行现金/存款",
-        "capital_need": "集中达标 ¥10,000+",
-        "est_reward": "约 ¥10–30 工银 i 豆（1000 i豆 ≈ 1元，换微信立减金/京东E卡）",
-        "action_summary": "2026年12月 建议检查上月基数，若上月为 0 则本月最易吃满档位",
-        "how_to": "每月 1–3 日打开工行 App，搜「升金有礼」并点击手动报名 → 转入 1万～3万元购买工行 R1/R2 现金管理理财（兼拿利息与达标） → 保持月日均增量至月底，次月在「i豆商城」兑换微信立减金或京东E卡",
-        "copy_keyword": "升金有礼",
-        "caution": "不点报名白存；按月日均计算，尽量月初 1 号转入，月中转入会摊薄日均。",
-        "freshness": "12月银行轮动",
-        "source_name": "中国工商银行 App",
-        "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-bank-spdb",
@@ -1997,7 +1963,7 @@ module.exports = {
         "freshness": "12月银行轮动",
         "source_name": "浦发银行 App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-bank-boc",
@@ -2014,7 +1980,41 @@ module.exports = {
         "freshness": "12月银行轮动",
         "source_name": "中国银行 App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
+      },
+      {
+        "id": "wool-bank-cmb",
+        "group": "bank",
+        "platform": "招商银行",
+        "title": "招商银行 · 体验最佳/零套路",
+        "risk_level": "R1-R2 银行现金/存款",
+        "capital_need": "集中达标 ¥10,000+",
+        "est_reward": "约 ¥6–20 微信立减金 / 现金红包 / 黄金红包",
+        "action_summary": "每周可顺手看一眼首页「热门活动」与朝朝宝弹窗",
+        "how_to": "打开招商银行 App，搜索「资产提升享立减」与「砸金蛋」 → 查看受邀门槛（部分活动仅需留存至月底或达标 1万/3万），点击参与 → 资金直接转入「朝朝宝」（R1 级，随时快赎且计入资产），达标立刻领券",
+        "copy_keyword": "资产提升享立减",
+        "caution": "招行 1万–3万 档位立减金面额较克制，适合作为平时高流动零钱过渡站顺手拿。",
+        "freshness": "12月银行轮动",
+        "source_name": "招商银行 App",
+        "source_url": "",
+        "crawled_at": "2026-12-21 19:21"
+      },
+      {
+        "id": "wool-bank-psbc",
+        "group": "bank",
+        "platform": "邮储银行",
+        "title": "邮储银行 · 开门红力度大",
+        "risk_level": "R1-R2 银行现金/存款",
+        "capital_need": "集中达标 ¥10,000+",
+        "est_reward": "约 ¥8–25 微信立减金 / 支付宝红包 / 邮豆",
+        "action_summary": "12月下旬—次年1月重点蹲守开门红活动",
+        "how_to": "打开邮储银行 App，首页搜「资产提升」或进「活动专区」 → 确认 1万/3万 档位是否需报名及维持天数 → 优先选 R1/R2 日开理财持有达标，次月按短信/页面提示兑换立减金",
+        "copy_keyword": "资产提升",
+        "caution": "年末至次年 1 月开门红补贴最好，避开邮储柜面推销的分红保险类长期锁定产品。",
+        "freshness": "12月银行轮动",
+        "source_name": "邮储银行 App",
+        "source_url": "",
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-bank-pension-mini",
@@ -2031,7 +2031,7 @@ module.exports = {
         "freshness": "12月31日截止",
         "source_name": "各行App公开活动",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-pay-unionpay",
@@ -2048,7 +2048,7 @@ module.exports = {
         "freshness": "每周轮动",
         "source_name": "云闪付 App",
         "source_url": "https://www.95516.com/",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-pay-ecny",
@@ -2065,7 +2065,7 @@ module.exports = {
         "freshness": "高频巡检",
         "source_name": "数字人民币官方App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-web-pay_wool-15",
@@ -2082,7 +2082,7 @@ module.exports = {
         "freshness": "全网实时实抓",
         "source_name": "money.eastmoney.com",
         "source_url": "http://money.eastmoney.com/a/202612023945772876.html",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-web-pay_wool-16",
@@ -2099,7 +2099,7 @@ module.exports = {
         "freshness": "全网实时实抓",
         "source_name": "finance.eastmoney.com",
         "source_url": "https://finance.eastmoney.com/a/202612093950501937.html",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-web-pay_wool-17",
@@ -2116,7 +2116,7 @@ module.exports = {
         "freshness": "全网实时实抓",
         "source_name": "bank.eastmoney.com",
         "source_url": "https://bank.eastmoney.com/a/202612073949296622.html",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-web-fintech-18",
@@ -2133,7 +2133,7 @@ module.exports = {
         "freshness": "全网实时实抓",
         "source_name": "bank.eastmoney.com",
         "source_url": "https://bank.eastmoney.com/a/202612103952427419.html",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-scout-cb-113071",
@@ -2150,7 +2150,7 @@ module.exports = {
         "freshness": "申购日 2026-12-21",
         "source_name": "东方财富可转债中心",
         "source_url": "https://data.eastmoney.com/kzz/",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-scout-cb-113713",
@@ -2167,13 +2167,13 @@ module.exports = {
         "freshness": "申购日 2026-12-21",
         "source_name": "东方财富可转债中心",
         "source_url": "https://data.eastmoney.com/kzz/",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-scout-lof-watch",
         "group": "profit_scout",
         "platform": "LOF套利哨兵",
-        "title": "LOF 监控：中概互联网LOF 溢价 +1.94%（开放申购）",
+        "title": "LOF 监控：中概互联网LOF 溢价 +1.98%（开放申购）",
         "risk_level": "红灯观察 · 暂停申购别接盘",
         "capital_need": "¥0（等待恢复申购）",
         "est_reward": "哨兵盯盘中（开放即提醒）",
@@ -2184,7 +2184,7 @@ module.exports = {
         "freshness": "Crawl4AI 公告盯盘中",
         "source_name": "天天基金公告页",
         "source_url": "https://fundf10.eastmoney.com/jjgg_164906.html",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       },
       {
         "id": "wool-scout-futu-hkipo",
@@ -2201,13 +2201,13 @@ module.exports = {
         "freshness": "纯利润试错纪律",
         "source_name": "富途牛牛 App",
         "source_url": "",
-        "crawled_at": "2026-12-21 10:59"
+        "crawled_at": "2026-12-21 19:21"
       }
     ]
   },
   "discovery_feed": {
-    "updated_at": "2026-12-21 10:59:40",
-    "shift_label": "10:00 班次寻宝",
+    "updated_at": "2026-12-21 19:21:41",
+    "shift_label": "19:00 班次寻宝",
     "explored_angles": [
       "类京东大厂",
       "银行立减金",
@@ -2216,87 +2216,87 @@ module.exports = {
     ],
     "items": [
       {
-        "id": "wool-fintech-ttjj_dxm",
-        "angle": "天天基金 & 度小满",
-        "title": "天天基金 & 度小满：12月天天基金年末财富号抽奖多，可零成本顺手刮奖",
-        "risk_tag": "货币基金 / 短债基金 / 持牌银行存款",
-        "capital_fit": "≥ ¥100",
-        "benefit_hint": "每万约 ¥5–30",
-        "action_summary": "现金红包 / 定投券 / 短期加息；12月天天基金年末财富号抽奖多，可零成本顺手刮奖",
-        "how_to": "天天基金 App 进「活动中心 / 财富号」参加年末答题/浏览小任务抽现金 → 度小满新客可看「新人三重礼」，只选持牌银行存款或 R1 货币标的 → 所有 0 元活动赚到的几元到几十元直接归集回稳健复投池",
-        "caution": "度小满切勿误点信贷/借钱页面，只进理财与银行存款区。",
-        "source_name": "天天基金 App / 度小满 App",
-        "source_url": ""
+        "id": "wool-scout-cb-113713",
+        "angle": "0本金可转债",
+        "title": "可转债信用申购：广酒转债 (113713)",
+        "risk_tag": "0本金申购 · 中签才缴¥1,000",
+        "capital_fit": "中签再用纯利润/闲钱缴 ¥1,000",
+        "benefit_hint": "评级 AA+ · 申购 2026-12-21",
+        "action_summary": "规模 7.74 亿元，无需持有股票即可在中金/华泰顶格信用申购，上市首日卖出。",
+        "how_to": "申购日在券商 App → 交易 → 新债申购 → 一键顶格申购；中签后当天 16:00 前留 ¥1,000 在证券可用资金。",
+        "caution": "仅参与 AA 及以上评级；中签后若上市遇大盘极弱存在小幅破发风险，建议只用纯利润或高安全垫操作。",
+        "source_name": "东方财富可转债中心",
+        "source_url": "https://data.eastmoney.com/kzz/"
       },
       {
-        "id": "wool-fintech-lct",
-        "angle": "腾讯理财通",
-        "title": "腾讯理财通：12月盯紧1万-2万零钱通升级及信用卡免费还款券",
-        "risk_tag": "货币基金（零钱通）/ 稳健短债（R1-R2）",
-        "capital_fit": "≥ ¥5,000",
-        "benefit_hint": "每万约 ¥8–35",
-        "action_summary": "微信支付立减金 / 信用卡还款券；12月盯紧1万-2万零钱通升级及信用卡免费还款券",
-        "how_to": "微信 → 我 → 服务 → 理财通，在首页焦点图找「加仓有礼 / 资产升级」 → 优先选择标注「货币基金」或「R1-R2 7天短债」且 0 申购费产品 → 先点击报名，达标后在「我的福利」提取微信立减金或还款券",
-        "caution": "跳过要求购买中高风险偏股基金或锁定半年以上的加息券。",
-        "source_name": "微信 → 服务 → 理财通",
-        "source_url": ""
-      },
-      {
-        "id": "wool-fintech-aibank",
-        "angle": "百信银行",
-        "title": "百信银行：12月可核对新客/年终资产达标1万-2万档立减金",
-        "risk_tag": "银行普通存款（受50万国家存款保险保护）与稳",
-        "capital_fit": "≥ ¥10,000",
-        "benefit_hint": "每万约 ¥12–50",
-        "action_summary": "微信立减金 / 加息券；12月可核对新客/年终资产达标1万-2万档立减金",
-        "how_to": "在百信银行 App 搜「新客专享」或「资产提升」查看 1万/2万 档位 → 务必认准标明「存款」或「R1现金管理」的产品，先报名再入金 → 持有满活动要求天数后，在「我的卡券」领取微信立减金",
-        "caution": "非存款类代销基金不享存款保险；提前支取定期会失去活动奖励且按活期计息。",
-        "source_name": "百信银行 App",
-        "source_url": ""
-      },
-      {
-        "id": "wool-web-pay_wool-15",
-        "angle": "MONEY",
-        "title": "最高领1150元、省税5400元 年末的养老红包雨该怎么接？",
+        "id": "wool-web-fintech-18",
+        "angle": "BANK",
+        "title": "撒福利抢资金！银行年末财富争夺战升级，长效经营才是胜负手",
         "risk_tag": "公开线报 · 需核实原文",
         "capital_fit": "按官方活动页门槛",
-        "benefit_hint": "核实日期 2026-12-02",
-        "action_summary": "日历翻到12月，个人养老金又到了一年一度的“冲刺时刻”，至高5400元的省税“隐藏红包”吸引力着实不小。各家银行也像是约好了一般，把开户礼、缴存礼、满缴礼一股脑摆上台面：最高可得1150元微信立减金 ，还有抽476元、抽388元的各种名目，看得人眼花缭乱。",
+        "benefit_hint": "核实日期 2026-12-10",
+        "action_summary": "热门解读专栏 20%涨停！一则消息彻底引爆信息安全概念 12月21日 安恒信息、三未信安、亚信集团直线拉升，封20%涨停；太极股份、格尔软件、中新赛克、三六零、中国软件等封10%涨停。 查看独家解读市场有风险 投资需谨慎广告",
         "how_to": "点击「出处核实」查看原始公告，确认属于官方持牌渠道后再按要求报名。",
         "caution": "全网抓取资讯仅供参考，任何转账操作必须在官方商店下载的 App 内核实后完成。",
-        "source_name": "money.eastmoney.com",
-        "source_url": "http://money.eastmoney.com/a/202612023945772876.html"
+        "source_name": "bank.eastmoney.com",
+        "source_url": "https://bank.eastmoney.com/a/202612103952427419.html"
+      },
+      {
+        "id": "wool-web-pay_wool-17",
+        "angle": "BANK",
+        "title": "从抢开户到促缴存：银行年末打起“养老红包战”",
+        "risk_tag": "公开线报 · 需核实原文",
+        "capital_fit": "按官方活动页门槛",
+        "benefit_hint": "核实日期 2026-12-07",
+        "action_summary": "电话那头的声音很耐心，继续往下说：缴存有礼，缴满一千元可以抽立减金，缴满一万二千元还有更高档位的奖励，微信直接到账。小张算了算，自己适用百分之十的税率档，顶格缴存当年能省下一千二百元的税，加上银行的红包，好像确实不亏。",
+        "how_to": "点击「出处核实」查看原始公告，确认属于官方持牌渠道后再按要求报名。",
+        "caution": "全网抓取资讯仅供参考，任何转账操作必须在官方商店下载的 App 内核实后完成。",
+        "source_name": "bank.eastmoney.com",
+        "source_url": "https://bank.eastmoney.com/a/202612073949296622.html"
+      },
+      {
+        "id": "wool-scout-lof-watch",
+        "angle": "LOF套利哨兵",
+        "title": "LOF 监控：中概互联网LOF 溢价 +1.98%（开放申购）",
+        "risk_tag": "红灯观察 · 暂停申购别接盘",
+        "capital_fit": "¥0（等待恢复申购）",
+        "benefit_hint": "哨兵盯盘中（开放即提醒）",
+        "action_summary": "当前高溢价 LOF 均暂停申购，系统每日 4 次自动盯盘公告，一旦恢复申购/限购即亮绿灯推送。",
+        "how_to": "保持观察即可，千万不要直接在二级市场高溢价买入接盘。",
+        "caution": "严禁去场内高溢价接盘暂停申购的基金，否则复牌溢价归零会直接亏本。",
+        "source_name": "天天基金公告页",
+        "source_url": "https://fundf10.eastmoney.com/jjgg_164906.html"
       }
     ]
   },
   "crawl_audit": {
-    "crawled_at": "2026-12-21 10:59",
+    "crawled_at": "2026-12-21 19:21",
     "pool_total": 23,
     "filtered_noise_count": 0,
     "pages_sampled": [
       {
         "url": "http://money.eastmoney.com/a/202612023945772876.html",
-        "chars": 10474,
+        "chars": 10366,
         "title": "最高领1150元、省税5400元 年末的养老红包雨该怎么接？"
       },
       {
         "url": "https://finance.eastmoney.com/a/202612093950501937.html",
-        "chars": 8410,
+        "chars": 8306,
         "title": "年末了，为啥有人抢着往银行存1.2万元？"
       },
       {
         "url": "https://bank.eastmoney.com/a/202612073949296622.html",
-        "chars": 9943,
+        "chars": 9874,
         "title": "从抢开户到促缴存：银行年末打起“养老红包战”"
       },
       {
         "url": "https://bank.eastmoney.com/a/202612103952427419.html",
-        "chars": 8797,
+        "chars": 8630,
         "title": "撒福利抢资金！银行年末财富争夺战升级，长效经营才是胜负手"
       },
       {
         "url": "https://search.smzdm.com/?c=youhui&s=%E5%BE%AE%E4%BF%A1%E7%AB%8B%E5%87%8F%E9%87%91&v=b",
-        "chars": 1271,
+        "chars": 1327,
         "title": "SMZDM 微信立减金公开线报"
       }
     ]
@@ -2304,7 +2304,7 @@ module.exports = {
   "crawl4ai_intel": {
     "enabled": true,
     "engine": "crawl4ai 0.9.6",
-    "updated_at": "2026-12-21 10:59:40",
+    "updated_at": "2026-12-21 19:21:41",
     "sources_checked": 27,
     "treasury_notices": [
       {
@@ -2313,12 +2313,12 @@ module.exports = {
         "url": "https://bond.eastmoney.com/"
       },
       {
-        "title": "白伟群出任中央国债登记结算有限责任公司总经理",
+        "title": "债市收盘| 华发债券多数大涨，短端国债整体回调",
         "date": "",
         "url": "https://bond.eastmoney.com/"
       },
       {
-        "title": "【白伟群出任中央国债登记结算有限责任公司总经理】中央国债登记结算有限责任公司官网近日更新后显示，白伟群已任公司党委副书记、总经理。",
+        "title": "财联社12月21日讯今日资金紧平衡，基金多空力量持续博弈，长端国债一直在红绿之间拉扯，短端整体出现回调。具体来看，国债期货收盘全线下跌，…",
         "date": "",
         "url": "https://bond.eastmoney.com/"
       }
