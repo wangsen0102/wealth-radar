@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Building2,
   Check,
@@ -54,6 +54,15 @@ export function RadarTab({
   const [showDoneSignals, setShowDoneSignals] = useState(false)
   const [checkTab, setCheckTab] = useState<'banks' | 'platforms'>('platforms')
   const [selectedCheck, setSelectedCheck] = useState<{ item: BankItem; kind: 'bank' | 'platform' } | null>(null)
+
+  useEffect(() => {
+    if (!selectedCheck) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [selectedCheck])
 
   const refreshInfo = useMemo(() => getNextRefreshInfo(), [])
   const signals = data.signals || []
@@ -180,7 +189,7 @@ export function RadarTab({
           ramp={topSignal ? resolveSignalRamp(topSignal.category, topSignal.light) : 'run'}
           dark={dark}
           variant="hero"
-          flagTitle={topSignal ? topSignal.title : '今日作战'}
+          flagTitle={topSignal ? topSignal.title.replace(/（.*?）/, '') : '今日作战'}
           flagSubtitle={
             topSignal?.net_per_10k
               ? `¥${topSignal.net_per_10k.toFixed(1)}/万 · ${topSignal.code}`

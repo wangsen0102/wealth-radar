@@ -132,14 +132,26 @@ export const ANALOGY_LESSONS: AnalogyLesson[] = [
 
 export const CICC_CONFIRMED_ENTRY: LedgerEntry = {
   id: 'seed-cicc-132023360',
-  platform: '中金财富金汇利 · 新客特享360天期 (132023360)',
+  platform: '中金财富 · 新客特享360天期 (132023360)',
   category: '券商新客',
   amount: 10000,
   start_date: '2026-12-18',
   unlock_date: '2027-12-13',
   expected_reward: 666.96,
   status: 'locked',
-  note: '深交所质押式报价回购（6.80%到期年化，支持0.35%提前购回）；剩余2万可叠10天6.45%，买完关闭自动扫单',
+  note: '深交所质押式报价回购（6.80%到期年化，支持0.35%提前购回）；2026-12-18成交，预计总收益¥666.96',
+}
+
+export const CICC_30D_CONFIRMED_ENTRY: LedgerEntry = {
+  id: 'seed-cicc-132023030',
+  platform: '中金财富 · 企微新客专享30天期 (132023030)',
+  category: '券商新客',
+  amount: 20000,
+  start_date: '2026-12-22',
+  unlock_date: '2027-01-21',
+  expected_reward: 106.03,
+  status: 'locked',
+  note: '深交所质押式报价回购（6.45%到期年化，支持0.35%提前购回）；2026-12-22成交，预计总收益¥106.03，到期接力华泰',
 }
 
 export function getTodayStr(): string {
@@ -179,22 +191,26 @@ export function daysUntilDate(dateStr?: string): number | null {
 }
 
 export function createInitialState(seedLedger: LedgerEntry[]): UserLocalState {
-  const mergedSeed = seedLedger.length > 0 ? [...seedLedger] : [CICC_CONFIRMED_ENTRY]
+  const mergedSeed = seedLedger.length > 0 ? [...seedLedger] : [CICC_CONFIRMED_ENTRY, CICC_30D_CONFIRMED_ENTRY]
+  if (!mergedSeed.some((x) => x.id === CICC_30D_CONFIRMED_ENTRY.id || x.platform.includes('132023030'))) {
+    mergedSeed.unshift(CICC_30D_CONFIRMED_ENTRY)
+  }
   if (!mergedSeed.some((x) => x.id === CICC_CONFIRMED_ENTRY.id || x.platform.includes('132023360'))) {
     mergedSeed.unshift(CICC_CONFIRMED_ENTRY)
   }
+  const deduped = mergedSeed.filter((x) => x.id !== 'seed-cash-20000')
   return {
-    version: 3,
+    version: 4,
     streakDays: 1,
     lastCheckInDate: getTodayStr(),
-    xp: 180,
+    xp: 240,
     learnedLessons: [],
     doneSignals: [],
     dismissedWoolIds: [],
     bankStatuses: {},
     platformStatuses: {},
     bankStatusMonth: getCurrentMonthStr(),
-    ledger: mergedSeed,
+    ledger: deduped,
     autoBackupEnabled: true,
     refreshAlertEnabled: true,
     darkMode: false,
@@ -209,20 +225,46 @@ export function loadLocalState(seedLedger: LedgerEntry[]): UserLocalState {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<UserLocalState>
       const base = createInitialState(seedLedger)
-      const existingLedger =
+      let existingLedger =
         Array.isArray(parsed.ledger) && parsed.ledger.length > 0 ? [...parsed.ledger] : base.ledger
 
-      const hasCic = existingLedger.some(
+      const hasCic360 = existingLedger.some(
         (x) => x.id === CICC_CONFIRMED_ENTRY.id || x.platform.includes('132023360')
       )
-      if (!hasCic) {
+      if (!hasCic360) {
         existingLedger.unshift(CICC_CONFIRMED_ENTRY)
       }
+
+      // Deduplicate if user manually entered the 20k / 106.03 CICC 30d entry earlier
+      const manual30dIdx = existingLedger.findIndex(
+        (x) =>
+          x.id !== CICC_30D_CONFIRMED_ENTRY.id &&
+          !x.platform.includes('132023030') &&
+          Number(x.amount) === 20000 &&
+          Math.abs(Number(x.expected_reward) - 106.03) < 0.05
+      )
+      const hasCic30 = existingLedger.some(
+        (x) => x.id === CICC_30D_CONFIRMED_ENTRY.id || x.platform.includes('132023030')
+      )
+      if (!hasCic30) {
+        if (manual30dIdx >= 0) {
+          existingLedger[manual30dIdx] = {
+            ...existingLedger[manual30dIdx],
+            ...CICC_30D_CONFIRMED_ENTRY,
+            id: existingLedger[manual30dIdx].id,
+          }
+        } else {
+          existingLedger.unshift(CICC_30D_CONFIRMED_ENTRY)
+        }
+      }
+
+      // Drop the superseded idle ¥20,000 seed placeholder now that it is locked in 132023030
+      existingLedger = existingLedger.filter((x) => x.id !== 'seed-cash-20000')
 
       const merged: UserLocalState = {
         ...base,
         ...parsed,
-        version: 3,
+        version: 4,
         ledger: existingLedger,
         learnedLessons: Array.isArray(parsed.learnedLessons) ? parsed.learnedLessons : [],
         doneSignals: Array.isArray(parsed.doneSignals) ? parsed.doneSignals : [],

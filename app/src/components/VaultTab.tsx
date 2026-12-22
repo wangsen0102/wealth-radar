@@ -225,7 +225,7 @@ export function VaultTab({
 
         {showAddForm && (
           <form onSubmit={handleSubmit} className="rr-well space-y-3 rounded-[18px] p-3.5" noValidate>
-            <label className="block space-y-1 text-xs font-bold text-ink">
+            <label className="block min-w-0 space-y-1 text-xs font-bold text-ink">
               <span>机构或活动名称</span>
               <input
                 type="text"
@@ -233,17 +233,17 @@ export function VaultTab({
                 placeholder="例如：工行升金有礼 / 银河新客"
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value)}
-                className="min-h-[42px] w-full rounded-[12px] bg-surface px-3 text-xs font-semibold text-ink"
+                className="min-h-[44px] w-full min-w-0 rounded-[12px] bg-surface px-3 text-base font-semibold text-ink"
               />
             </label>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <label className="block space-y-1 text-xs font-bold text-ink">
+              <label className="block min-w-0 space-y-1 text-xs font-bold text-ink">
                 <span>资金类型</span>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="min-h-[42px] w-full rounded-[12px] bg-surface px-2.5 text-xs font-semibold text-ink"
+                  className="min-h-[44px] w-full min-w-0 rounded-[12px] bg-surface px-2.5 text-base font-semibold text-ink"
                 >
                   <option value="银行立减金">银行立减金</option>
                   <option value="券商新客">券商新客</option>
@@ -254,7 +254,7 @@ export function VaultTab({
                 </select>
               </label>
 
-              <label className="block space-y-1 text-xs font-bold text-ink">
+              <label className="block min-w-0 space-y-1 text-xs font-bold text-ink">
                 <span>投入本金 (元)</span>
                 <input
                   type="number"
@@ -263,23 +263,23 @@ export function VaultTab({
                   placeholder="10000"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="min-h-[42px] w-full rounded-[12px] bg-surface px-3 text-xs font-semibold text-ink tabular-nums"
+                  className="min-h-[44px] w-full min-w-0 rounded-[12px] bg-surface px-3 text-base font-semibold text-ink tabular-nums"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <label className="block space-y-1 text-xs font-bold text-ink">
+              <label className="block min-w-0 space-y-1 text-xs font-bold text-ink">
                 <span>到期解冻日 (选填)</span>
                 <input
                   type="date"
                   value={unlockDate}
                   onChange={(e) => setUnlockDate(e.target.value)}
-                  className="min-h-[42px] w-full rounded-[12px] bg-surface px-2.5 text-xs font-semibold text-ink"
+                  className="min-h-[44px] w-full min-w-0 rounded-[12px] bg-surface px-2.5 text-base font-semibold text-ink"
                 />
               </label>
 
-              <label className="block space-y-1 text-xs font-bold text-ink">
+              <label className="block min-w-0 space-y-1 text-xs font-bold text-ink">
                 <span>预计奖励或利息 (元)</span>
                 <input
                   type="number"
@@ -288,19 +288,19 @@ export function VaultTab({
                   placeholder="50.00"
                   value={reward}
                   onChange={(e) => setReward(e.target.value)}
-                  className="min-h-[42px] w-full rounded-[12px] bg-surface px-3 text-xs font-semibold text-ink tabular-nums"
+                  className="min-h-[44px] w-full min-w-0 rounded-[12px] bg-surface px-3 text-base font-semibold text-ink tabular-nums"
                 />
               </label>
             </div>
 
-            <label className="block space-y-1 text-xs font-bold text-ink">
+            <label className="block min-w-0 space-y-1 text-xs font-bold text-ink">
               <span>备注 (选填)</span>
               <input
                 type="text"
                 placeholder="例如：到期后利润转入红利复投池"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="min-h-[42px] w-full rounded-[12px] bg-surface px-3 text-xs font-semibold text-ink"
+                className="min-h-[44px] w-full min-w-0 rounded-[12px] bg-surface px-3 text-base font-semibold text-ink"
               />
             </label>
 

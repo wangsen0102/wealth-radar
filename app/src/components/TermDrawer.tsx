@@ -82,6 +82,8 @@ export function TermDrawer() {
 
   useEffect(() => {
     if (!activeTerm) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     closeBtnRef.current?.focus()
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -90,7 +92,10 @@ export function TermDrawer() {
       }
     }
     window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown, true)
+    }
   }, [activeTerm, closeTerm])
 
   if (!activeTerm) return null

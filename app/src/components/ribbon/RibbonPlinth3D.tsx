@@ -426,25 +426,25 @@ export function RibbonPlinth3D({
       {/* Summit white flag (10px radius, 5pt ramp pip) */}
       {points.length > 0 && flagTitle && flagPos && (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 rounded-[10px] bg-surface px-2.5 py-1.5"
+          className="pointer-events-none absolute max-w-[calc(100%-24px)] -translate-x-1/2 overflow-hidden rounded-[10px] bg-surface px-2.5 py-1.5"
           style={{
             left: `${flagPos.x}px`,
             top: `${flagPos.y}px`,
             boxShadow: 'var(--rr-shadow-button)',
           }}
         >
-          <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
             <span
               className="size-[5px] shrink-0 rounded-full"
               style={{ backgroundColor: flagPos.dotColor }}
               aria-hidden
             />
-            <span className="rr-font-condensed text-[15px] leading-none font-bold text-ink">
+            <span className="rr-font-condensed truncate text-[15px] leading-none font-bold text-ink">
               {flagTitle}
             </span>
           </div>
           {flagSubtitle && (
-            <div className="rr-legend mt-0.5 text-[9.5px] whitespace-nowrap">{flagSubtitle}</div>
+            <div className="rr-legend mt-0.5 truncate text-[9.5px] whitespace-nowrap">{flagSubtitle}</div>
           )}
         </div>
       )}

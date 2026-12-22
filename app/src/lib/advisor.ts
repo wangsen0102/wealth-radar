@@ -91,11 +91,15 @@ export function buildPersonalizedAdvice(
       })
     }
   } else {
+    const hasCic30 = userState.ledger.some(
+      (x) => x.status === 'locked' && (x.platform.includes('132023030') || Number(x.amount) === 20000)
+    )
     rationalSteps.push({
       badge: '满仓守息中',
-      title: `当前 ¥${lockedPrincipal.toLocaleString()} 已锁稳健收益，专注零成本增厚`,
-      detail:
-        '主力本金已锁定期间，不要频繁搬家；盯紧已买入产品的到期日与关闭自动续期开关即可。',
+      title: `当前 ¥${lockedPrincipal.toLocaleString()} 已全部锁息（预计总收益 ¥${harvestedYuan.toFixed(2)}）`,
+      detail: hasCic30
+        ? '中金 1万 360天6.80%（2027-12-13到期 ¥666.96）+ 2万 30天6.45%（2027-01-21到期 ¥106.03）均已成交；请确认已关闭「自动扫单」，2027-01-21到期立刻提现2万接力华泰63天5.68%！'
+        : '主力本金已锁定期间，不要频繁搬家；盯紧已买入产品的到期日与关闭自动续期开关即可。',
       tone: 'hike',
     })
   }
@@ -153,7 +157,7 @@ export function buildPersonalizedAdvice(
   const headline =
     idleCash >= 10000
       ? `已锁 ¥${Math.round(lockedPrincipal).toLocaleString()} · 剩余 ¥${Math.round(idleCash).toLocaleString()} 保持短锁接力`
-      : `¥${Math.round(lockedPrincipal).toLocaleString()} 稳健生息中 · 继续收割零成本羊毛`
+      : `¥${Math.round(lockedPrincipal).toLocaleString()} 满仓稳息中 · 预计总收益 ¥${harvestedYuan.toFixed(2)}`
 
   const pureProfitRule = `纯利润试错额度上限 ¥${pureProfitTrialCap.toLocaleString()}（仅限已赚收益的50%参与可转债/港股一手现金打新，¥${Math.round(totalCap).toLocaleString()} 本金绝对 0 风险暴露）`
 
